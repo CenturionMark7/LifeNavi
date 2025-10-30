@@ -1,0 +1,192 @@
+@startuml ER_Diagram_LifeNavi
+
+' ==========================================
+' ライフナビ ER図
+' ==========================================
+
+entity "users" as users {
+  * id : BIGINT <<PK>>
+  --
+  * email : VARCHAR(255) <<UK>>
+  * password_hash : VARCHAR(255)
+  * username : VARCHAR(100)
+  * gender : ENUM('MALE','FEMALE')
+  * birth_date : DATE
+  * created_at : DATETIME
+  * updated_at : DATETIME
+  * is_deleted : BOOLEAN
+}
+
+entity "user_profiles" as user_profiles {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  activity_level : DECIMAL(3,2)
+  activity_level_updated_at : DATETIME
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "body_measurements" as body_measurements {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * height : DECIMAL(5,2)
+  * weight : DECIMAL(5,2)
+  bmi : DECIMAL(4,2)
+  * measured_at : DATETIME
+  * created_at : DATETIME
+}
+
+entity "fitness_goals" as fitness_goals {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * goal_type : ENUM('BULKING','CUTTING','MAINTENANCE')
+  target_weight : DECIMAL(5,2)
+  target_calories : INT
+  * started_at : DATETIME
+  ended_at : DATETIME
+  * is_active : BOOLEAN
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "foods" as foods {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * food_name : VARCHAR(200)
+  * serving_size : DECIMAL(8,2)
+  * serving_unit : VARCHAR(20)
+  * calories : DECIMAL(8,2)
+  * protein : DECIMAL(8,2)
+  * fat : DECIMAL(8,2)
+  * carbohydrate : DECIMAL(8,2)
+  * dietary_fiber : DECIMAL(8,2)
+  * salt : DECIMAL(8,2)
+  * is_detailed : BOOLEAN
+  * created_at : DATETIME
+  * updated_at : DATETIME
+  * is_deleted : BOOLEAN
+}
+
+entity "food_details" as food_details {
+  * id : BIGINT <<PK>>
+  --
+  * food_id : BIGINT <<FK>>
+  vitamin_a : DECIMAL(8,2)
+  vitamin_b1 : DECIMAL(8,2)
+  vitamin_b2 : DECIMAL(8,2)
+  vitamin_b6 : DECIMAL(8,2)
+  vitamin_b12 : DECIMAL(8,2)
+  vitamin_c : DECIMAL(8,2)
+  vitamin_d : DECIMAL(8,2)
+  vitamin_e : DECIMAL(8,2)
+  vitamin_k : DECIMAL(8,2)
+  calcium : DECIMAL(8,2)
+  iron : DECIMAL(8,2)
+  magnesium : DECIMAL(8,2)
+  zinc : DECIMAL(8,2)
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "meal_records" as meal_records {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * meal_type : ENUM('BREAKFAST','LUNCH','DINNER','SNACK')
+  * recorded_at : DATETIME
+  * created_at : DATETIME
+  * updated_at : DATETIME
+  * is_deleted : BOOLEAN
+}
+
+entity "meal_items" as meal_items {
+  * id : BIGINT <<PK>>
+  --
+  * meal_record_id : BIGINT <<FK>>
+  food_id : BIGINT <<FK>>
+  * item_name : VARCHAR(200)
+  * quantity : DECIMAL(8,2)
+  * calories : DECIMAL(8,2)
+  * protein : DECIMAL(8,2)
+  * fat : DECIMAL(8,2)
+  * carbohydrate : DECIMAL(8,2)
+  * dietary_fiber : DECIMAL(8,2)
+  * salt : DECIMAL(8,2)
+  * is_custom : BOOLEAN
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "expense_categories" as expense_categories {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * category_name : VARCHAR(100)
+  * created_at : DATETIME
+  * updated_at : DATETIME
+  * is_deleted : BOOLEAN
+}
+
+entity "expense_items" as expense_items {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * item_uuid : VARCHAR(36) <<UK>>
+  * item_name : VARCHAR(200)
+  category_id : BIGINT <<FK>>
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "expenses" as expenses {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * expense_item_id : BIGINT <<FK>>
+  * amount : DECIMAL(12,2)
+  * expense_date : DATE
+  memo : TEXT
+  * source_type : ENUM('MANUAL','CSV_IMPORT')
+  * created_at : DATETIME
+  * updated_at : DATETIME
+  * is_deleted : BOOLEAN
+}
+
+entity "password_resets" as password_resets {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * temp_password_hash : VARCHAR(255)
+  * created_by_admin : BIGINT
+  * expires_at : DATETIME
+  * is_used : BOOLEAN
+  * created_at : DATETIME
+}
+
+' ==========================================
+' リレーション定義
+' ==========================================
+
+users ||--o{ user_profiles : "has"
+users ||--o{ body_measurements : "records"
+users ||--o{ fitness_goals : "sets"
+users ||--o{ foods : "creates"
+users ||--o{ meal_records : "logs"
+users ||--o{ expense_categories : "defines"
+users ||--o{ expense_items : "names"
+users ||--o{ expenses : "spends"
+users ||--o{ password_resets : "requests"
+
+foods ||--o| food_details : "has details"
+foods ||--o{ meal_items : "used in"
+
+meal_records ||--o{ meal_items : "contains"
+
+expense_categories ||--o{ expense_items : "categorizes"
+expense_items ||--o{ expenses : "records"
+
+@enduml

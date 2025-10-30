@@ -1,0 +1,922 @@
+@startuml React_Component_Structure_LifeNavi
+
+' ==========================================
+' ライフナビ Reactコンポーネント構成図
+' ==========================================
+
+package "App 【ルート】" {
+  [App] as App
+  note right of App
+    アプリケーションのルートコンポーネント
+    【機能】
+    - ルーティング設定(React Router)
+    - AuthContextのProvider配置
+    - グローバルなエラーハンドリング
+  end note
+}
+
+package "Layout Components 【レイアウト】" {
+  [MainLayout] as MainLayout
+  note right of MainLayout
+    認証済みユーザー用のメインレイアウト
+    【機能】
+    - Header、Drawer、コンテンツエリアを配置
+    - 認証状態のチェック
+    - 未認証時はログイン画面へリダイレクト
+  end note
+  
+  [Header] as Header
+  note right of Header
+    ヘッダーコンポーネント
+    【表示要素】
+    - アプリ名/ロゴ
+    - ログイン中のユーザー名
+    - 設定アイコン(クリックで設定画面へ)
+    - ログアウトアイコン
+  end note
+  
+  [Drawer] as Drawer
+  note right of Drawer
+    ドロワーメニュー(サイドバー)
+    【仕様】
+    - 通常時: 幅60px、アイコンのみ表示
+    - ホバー時: 幅240px、アイコン+テキスト表示
+    - 栄養・健康管理グループと家計簿グループを含む
+  end note
+  
+  [DrawerMenuItem] as DrawerMenuItem
+  note right of DrawerMenuItem
+    メニュー項目の個別コンポーネント
+    【Props】
+    - icon: アイコンコンポーネント
+    - text: メニューテキスト
+    - path: 遷移先URL
+    - isActive: アクティブ状態
+  end note
+  
+  [DrawerMenuGroup] as DrawerMenuGroup
+  note right of DrawerMenuGroup
+    グループメニューコンポーネント
+    【機能】
+    - 栄養管理、家計簿などのグループ化
+    - ホバー時に子メニューを展開
+    - 展開/折りたたみのアニメーション
+  end note
+}
+
+package "Common Components 【共通部品】" {
+  [Loading] as Loading
+  note right of Loading
+    ローディングスピナー
+    【表示タイミング】
+    - API通信中
+    - データ読み込み中
+    【表示位置】画面中央
+  end note
+  
+  [ErrorMessage] as ErrorMessage
+  note right of ErrorMessage
+    エラーメッセージ表示
+    【仕様】
+    - 画面上部に赤いバーで表示
+    - 5秒後に自動的に消える
+    - ×ボタンで手動で閉じる
+  end note
+  
+  [SuccessMessage] as SuccessMessage
+  note right of SuccessMessage
+    成功メッセージ表示
+    【仕様】
+    - 画面上部に緑のバーで表示
+    - 3秒後に自動的に消える
+    - ×ボタンで手動で閉じる
+  end note
+  
+  [ConfirmDialog] as ConfirmDialog
+  note right of ConfirmDialog
+    確認ダイアログ
+    【用途】
+    - 削除操作前の確認
+    - 重要な操作の確認
+    【ボタン】はい、いいえ
+  end note
+  
+  [DatePicker] as DatePicker
+  note right of DatePicker
+    日付選択コンポーネント
+    【機能】
+    - カレンダーから日付を選択
+    - 手入力も可能
+    【フォーマット】YYYY-MM-DD
+  end note
+  
+  [MonthPicker] as MonthPicker
+  note right of MonthPicker
+    月選択コンポーネント
+    【機能】
+    - 年月を選択
+    【フォーマット】YYYY-MM
+  end note
+}
+
+package "Auth Components 【認証】" {
+  [LoginPage] as LoginPage
+  note right of LoginPage
+    ログイン画面
+    【機能】
+    - メールアドレスとパスワードでログイン
+    - 新規登録画面へのリンク
+  end note
+  
+  [LoginForm] as LoginForm
+  note right of LoginForm
+    ログインフォーム
+    【入力項目】
+    - メールアドレス(必須、メール形式)
+    - パスワード(必須、6文字以上)
+    【ボタン】ログイン
+  end note
+  
+  [RegisterPage] as RegisterPage
+  note right of RegisterPage
+    新規登録画面
+    【機能】
+    - 新規アカウントの作成
+    - ログイン画面へのリンク
+  end note
+  
+  [RegisterForm] as RegisterForm
+  note right of RegisterForm
+    新規登録フォーム
+    【入力項目】
+    - メールアドレス(必須、重複チェック)
+    - パスワード(必須、6文字以上)
+    - ユーザー名(必須)
+    - 性別(必須、男性/女性)
+    - 生年月日(必須)
+  end note
+  
+  [PasswordResetPage] as PasswordResetPage
+  note right of PasswordResetPage
+    パスワードリセット画面
+    【機能】
+    - リセットトークンでパスワード変更
+  end note
+  
+  [PasswordResetForm] as PasswordResetForm
+  note right of PasswordResetForm
+    パスワードリセットフォーム
+    【入力項目】
+    - 新パスワード(必須、6文字以上)
+    - パスワード確認(必須、一致確認)
+  end note
+}
+
+package "Dashboard Components 【ダッシュボード】" {
+  [DashboardPage] as DashboardPage
+  note right of DashboardPage
+    ダッシュボード画面
+    【表示内容】
+    - 各種サマリーウィジェット
+    - クイックアクションボタン
+  end note
+  
+  [NutritionSummaryWidget] as NutritionSummaryWidget
+  note right of NutritionSummaryWidget
+    栄養サマリーウィジェット
+    【表示内容】
+    - 今日の摂取カロリー
+    - PFCバランス
+    - 目標との比較
+  end note
+  
+  [ExpenseSummaryWidget] as ExpenseSummaryWidget
+  note right of ExpenseSummaryWidget
+    支出サマリーウィジェット
+    【表示内容】
+    - 今月の合計支出
+    - カテゴリ別トップ3
+  end note
+  
+  [BodyDataWidget] as BodyDataWidget
+  note right of BodyDataWidget
+    身体データウィジェット
+    【表示内容】
+    - 最新の体重とBMI
+    - 体重の推移グラフ
+  end note
+  
+  [GoalWidget] as GoalWidget
+  note right of GoalWidget
+    目標ウィジェット
+    【表示内容】
+    - 現在の目標(筋トレ/減量/維持)
+    - 目標体重との差
+  end note
+  
+  [QuickActions] as QuickActions
+  note right of QuickActions
+    クイックアクションボタン群
+    【アクション】
+    - 食事記録
+    - 支出登録
+    - 体重記録
+  end note
+}
+
+package "Nutrition Components 【栄養管理】" {
+  [MealRecordPage] as MealRecordPage
+  note right of MealRecordPage
+    食事記録画面
+    【機能】
+    - 朝昼晩の食事を記録
+    - 登録済み食事の一覧表示
+  end note
+  
+  [MealRecordForm] as MealRecordForm
+  note right of MealRecordForm
+    食事記録フォーム
+    【入力項目】
+    - 食事タイプ(朝/昼/晩/間食)
+    - 日付
+    - 食品リスト(複数選択可能)
+  end note
+  
+  [FoodSelector] as FoodSelector
+  note right of FoodSelector
+    食品選択コンポーネント
+    【機能】
+    - 登録済み食品から選択
+    - 検索機能
+    - 数量入力
+  end note
+  
+  [CustomFoodInput] as CustomFoodInput
+  note right of CustomFoodInput
+    カスタム食品入力
+    【機能】
+    - 栄養素を直接入力して記録
+    【入力項目】
+    - タンパク質、脂質、炭水化物
+  end note
+  
+  [MealList] as MealList
+  note right of MealList
+    食事一覧コンポーネント
+    【表示内容】
+    - 指定日の全食事
+    - 各食事の栄養素合計
+  end note
+  
+  [MealItem] as MealItem
+  note right of MealItem
+    食事項目コンポーネント
+    【表示内容】
+    - 食事タイプ
+    - 食品リスト
+    - 編集/削除ボタン
+  end note
+  
+  [FoodManagementPage] as FoodManagementPage
+  note right of FoodManagementPage
+    食品管理画面
+    【機能】
+    - 登録食品の一覧表示
+    - 新規登録ボタン
+    - 検索機能
+  end note
+  
+  [FoodSearchBar] as FoodSearchBar
+  note right of FoodSearchBar
+    食品検索バー
+    【機能】
+    - 食品名で検索
+    - リアルタイム絞り込み
+  end note
+  
+  [FoodList] as FoodList
+  note right of FoodList
+    食品一覧コンポーネント
+    【表示内容】
+    - 食品名
+    - 主要栄養素
+    - 編集/削除ボタン
+  end note
+  
+  [FoodListItem] as FoodListItem
+  note right of FoodListItem
+    食品項目コンポーネント
+    【表示内容】
+    - 食品名
+    - カロリー、タンパク質
+    【アクション】編集、削除
+  end note
+  
+  [FoodFormPage] as FoodFormPage
+  note right of FoodFormPage
+    食品登録/編集画面
+    【機能】
+    - 新規食品の登録
+    - 既存食品の編集
+  end note
+  
+  [FoodForm] as FoodForm
+  note right of FoodForm
+    食品入力フォーム
+    【入力項目】
+    - 食品名
+    - 基本栄養素
+    - 詳細栄養素
+    - 1食あたりの量と単位
+  end note
+  
+  [BasicNutritionInput] as BasicNutritionInput
+  note right of BasicNutritionInput
+    基本栄養素入力
+    【入力項目】
+    - タンパク質(g)
+    - 脂質(g)
+    - 炭水化物(g)
+    - カロリー(kcal)
+  end note
+  
+  [DetailedNutritionInput] as DetailedNutritionInput
+  note right of DetailedNutritionInput
+    詳細栄養素入力
+    【入力項目】
+    - 塩分(mg)
+    - 食物繊維(g)
+    - その他のミネラル
+  end note
+  
+  [NutritionStatisticsPage] as NutritionStatisticsPage
+  note right of NutritionStatisticsPage
+    栄養統計画面
+    【機能】
+    - 日別/月別の栄養集計
+    - グラフ表示
+  end note
+  
+  [NutritionSummaryDisplay] as NutritionSummaryDisplay
+  note right of NutritionSummaryDisplay
+    栄養サマリー表示
+    【表示内容】
+    - 総カロリー
+    - PFCバランス
+    - 目標との比較
+  end note
+  
+  [NutritionBalanceChart] as NutritionBalanceChart
+  note right of NutritionBalanceChart
+    栄養バランスチャート
+    【グラフ種類】
+    - 円グラフ(PFCバランス)
+    - 棒グラフ(日別推移)
+  end note
+  
+  [MealTypeBreakdownTable] as MealTypeBreakdownTable
+  note right of MealTypeBreakdownTable
+    食事タイプ別内訳テーブル
+    【表示内容】
+    - 朝昼晩別のカロリー
+    - 各食事のPFCバランス
+  end note
+}
+
+package "Body Data Components 【身体データ】" {
+  [BodyDataPage] as BodyDataPage
+  note right of BodyDataPage
+    身体データ管理画面
+    【機能】
+    - 身長・体重の記録
+    - 測定履歴の表示
+    - BMI計算
+  end note
+  
+  [BodyMeasurementForm] as BodyMeasurementForm
+  note right of BodyMeasurementForm
+    身体測定フォーム
+    【入力項目】
+    - 身長(cm)
+    - 体重(kg)
+    - 測定日時
+    【自動計算】BMI
+  end note
+  
+  [LatestBodyDataDisplay] as LatestBodyDataDisplay
+  note right of LatestBodyDataDisplay
+    最新データ表示
+    【表示内容】
+    - 最新の身長・体重
+    - BMI
+    - 測定日時
+  end note
+  
+  [BodyWeightChart] as BodyWeightChart
+  note right of BodyWeightChart
+    体重推移グラフ
+    【グラフ種類】折れ線グラフ
+    【期間】過去3ヶ月
+  end note
+  
+  [MeasurementHistory] as MeasurementHistory
+  note right of MeasurementHistory
+    測定履歴テーブル
+    【表示内容】
+    - 測定日時
+    - 体重、BMI
+    - 前回比
+  end note
+  
+  [FitnessGoalPage] as FitnessGoalPage
+  note right of FitnessGoalPage
+    目標設定画面
+    【機能】
+    - フィットネス目標の設定
+    - 目標履歴の表示
+  end note
+  
+  [GoalSettingForm] as GoalSettingForm
+  note right of GoalSettingForm
+    目標設定フォーム
+    【入力項目】
+    - 目標タイプ(筋トレ/減量/維持)
+    - 目標体重(kg)
+    - 開始日
+  end note
+  
+  [CurrentGoalDisplay] as CurrentGoalDisplay
+  note right of CurrentGoalDisplay
+    現在の目標表示
+    【表示内容】
+    - 目標タイプ
+    - 目標体重
+    - 現在体重との差
+    - 開始日からの経過日数
+  end note
+  
+  [GoalProgressChart] as GoalProgressChart
+  note right of GoalProgressChart
+    目標達成度グラフ
+    【グラフ種類】
+    - 折れ線グラフ(体重推移)
+    - 目標体重の線を表示
+  end note
+  
+  [GoalHistory] as GoalHistory
+  note right of GoalHistory
+    目標履歴テーブル
+    【表示内容】
+    - 過去の目標
+    - 達成状況
+    - 実施期間
+  end note
+}
+
+package "Expense Components 【家計簿】" {
+  [ExpenseRegistrationPage] as ExpenseRegistrationPage
+  note right of ExpenseRegistrationPage
+    支出登録画面
+    【機能】
+    - 個別支出の登録
+    - 登録済み支出の一覧表示
+  end note
+  
+  [ExpenseForm] as ExpenseForm
+  note right of ExpenseForm
+    支出登録フォーム
+    【入力項目】
+    - 項目名
+    - 金額(円)
+    - カテゴリ選択
+    - 支出日
+    - 備考(任意)
+  end note
+  
+  [ExpenseList] as ExpenseList
+  note right of ExpenseList
+    支出一覧コンポーネント
+    【表示内容】
+    - 支出日
+    - 項目名、金額
+    - カテゴリ
+    【アクション】編集、削除
+  end note
+  
+  [ExpenseListItem] as ExpenseListItem
+  note right of ExpenseListItem
+    支出項目コンポーネント
+    【表示内容】
+    - 支出情報
+    【アクション】編集、削除ボタン
+  end note
+  
+  [CsvImportPage] as CsvImportPage
+  note right of CsvImportPage
+    CSV一括登録画面
+    【機能】
+    - 楽天カードCSVのアップロード
+    - インポート結果の表示
+    - 未分類項目の処理
+  end note
+  
+  [CsvUploadForm] as CsvUploadForm
+  note right of CsvUploadForm
+    CSVアップロードフォーム
+    【機能】
+    - ファイル選択
+    - ドラッグ&ドロップ対応
+    【対応形式】CSV(UTF-8)
+  end note
+  
+  [ImportResultDisplay] as ImportResultDisplay
+  note right of ImportResultDisplay
+    インポート結果表示
+    【表示内容】
+    - 成功件数
+    - エラー件数
+    - エラー詳細
+  end note
+  
+  [UncategorizedItemsList] as UncategorizedItemsList
+  note right of UncategorizedItemsList
+    未分類項目リスト
+    【機能】
+    - カテゴリ未設定の項目表示
+    - 個別にカテゴリを割り当て
+  end note
+  
+  [CategoryManagementPage] as CategoryManagementPage
+  note right of CategoryManagementPage
+    仕訳管理画面
+    【機能】
+    - カテゴリの登録/編集/削除
+    - 項目とカテゴリの紐付け
+  end note
+  
+  [CategoryForm] as CategoryForm
+  note right of CategoryForm
+    カテゴリ登録フォーム
+    【入力項目】
+    - カテゴリ名
+    【例】食費、光熱費、遊興費
+  end note
+  
+  [CategoryList] as CategoryList
+  note right of CategoryList
+    カテゴリ一覧コンポーネント
+    【表示内容】
+    - カテゴリ名
+    - 紐付けられた項目数
+    【アクション】編集、削除
+  end note
+  
+  [CategoryListItem] as CategoryListItem
+  note right of CategoryListItem
+    カテゴリ項目コンポーネント
+    【表示内容】
+    - カテゴリ情報
+    【アクション】編集、削除ボタン
+  end note
+  
+  [ItemCategoryAssignment] as ItemCategoryAssignment
+  note right of ItemCategoryAssignment
+    項目カテゴリ割り当て
+    【機能】
+    - 支出項目にカテゴリを割り当て
+    - 既存の割り当てを変更
+  end note
+  
+  [ExpenseStatisticsPage] as ExpenseStatisticsPage
+  note right of ExpenseStatisticsPage
+    支出統計画面
+    【機能】
+    - 月別集計
+    - カテゴリ別集計
+    - グラフ表示
+  end note
+  
+  [MonthlySummaryDisplay] as MonthlySummaryDisplay
+  note right of MonthlySummaryDisplay
+    月別サマリー表示
+    【表示内容】
+    - 合計支出額
+    - 前月比
+    - 1日平均
+  end note
+  
+  [CategoryBreakdownChart] as CategoryBreakdownChart
+  note right of CategoryBreakdownChart
+    カテゴリ別内訳グラフ
+    【グラフ種類】
+    - 円グラフ
+    - カテゴリ別割合表示
+  end note
+  
+  [CategoryBreakdownTable] as CategoryBreakdownTable
+  note right of CategoryBreakdownTable
+    カテゴリ別内訳テーブル
+    【表示内容】
+    - カテゴリ名
+    - 金額、割合
+    - 前月比
+  end note
+  
+  [MonthlyTrendChart] as MonthlyTrendChart
+  note right of MonthlyTrendChart
+    月別推移グラフ
+    【グラフ種類】棒グラフ
+    【期間】過去12ヶ月
+  end note
+}
+
+package "Settings Components 【設定】" {
+  [SettingsPage] as SettingsPage
+  note right of SettingsPage
+    設定画面
+    【機能】
+    - プロフィール編集
+    - 活動強度設定
+    - パスワード変更
+    - ログアウト
+  end note
+  
+  [ProfileForm] as ProfileForm
+  note right of ProfileForm
+    プロフィール編集フォーム
+    【入力項目】
+    - ユーザー名
+    - 性別
+    - 生年月日
+  end note
+  
+  [ActivityLevelForm] as ActivityLevelForm
+  note right of ActivityLevelForm
+    活動強度設定フォーム
+    【入力項目】
+    - 生活活動強度指数(1.5〜2.25)
+    【例】
+    - 1.5: 低活動
+    - 1.75: 中活動
+    - 2.0: 高活動
+  end note
+  
+  [PasswordChangeForm] as PasswordChangeForm
+  note right of PasswordChangeForm
+    パスワード変更フォーム
+    【入力項目】
+    - 現在のパスワード
+    - 新しいパスワード
+    - パスワード確認
+  end note
+  
+  [LogoutButton] as LogoutButton
+  note right of LogoutButton
+    ログアウトボタン
+    【機能】
+    - 確認ダイアログ表示
+    - ログアウト処理実行
+  end note
+}
+
+package "Context 【状態管理】" {
+  [AuthContext] as AuthContext
+  note right of AuthContext
+    認証コンテキスト
+    【管理データ】
+    - ログイン状態
+    - ユーザー情報
+    - JWTトークン
+    【提供メソッド】
+    - login, logout, register
+  end note
+}
+
+package "Custom Hooks 【カスタムフック】" {
+  [useAuth] as useAuth
+  note right of useAuth
+    認証フック
+    【提供機能】
+    - ログイン/ログアウト
+    - 認証状態の取得
+    - ユーザー情報の取得
+  end note
+  
+  [useNutrition] as useNutrition
+  note right of useNutrition
+    栄養管理フック
+    【提供機能】
+    - 食品CRUD操作
+    - 食事記録CRUD操作
+    - 栄養統計の取得
+  end note
+  
+  [useBodyData] as useBodyData
+  note right of useBodyData
+    身体データフック
+    【提供機能】
+    - 身体測定データのCRUD
+    - 測定履歴の取得
+    - BMI計算
+  end note
+  
+  [useFitnessGoal] as useFitnessGoal
+  note right of useFitnessGoal
+    目標管理フック
+    【提供機能】
+    - 目標のCRUD操作
+    - 現在の目標取得
+    - 目標履歴取得
+  end note
+  
+  [useExpense] as useExpense
+  note right of useExpense
+    支出管理フック
+    【提供機能】
+    - 支出CRUD操作
+    - CSV一括登録
+    - 支出統計の取得
+  end note
+}
+
+package "Services 【APIサービス】" {
+  [authService] as authService
+  note right of authService
+    認証サービス
+    【APIエンドポイント】
+    - POST /api/auth/login
+    - POST /api/auth/register
+    - POST /api/auth/logout
+  end note
+  
+  [userService] as userService
+  note right of userService
+    ユーザーサービス
+    【APIエンドポイント】
+    - GET /api/users/profile
+    - PUT /api/users/profile
+    - PUT /api/users/password
+  end note
+  
+  [nutritionService] as nutritionService
+  note right of nutritionService
+    栄養管理サービス
+    【APIエンドポイント】
+    - 食品CRUD
+    - 食事記録CRUD
+    - 栄養統計取得
+  end note
+  
+  [bodyDataService] as bodyDataService
+  note right of bodyDataService
+    身体データサービス
+    【APIエンドポイント】
+    - 身体測定データCRUD
+    - 測定履歴取得
+  end note
+  
+  [fitnessGoalService] as fitnessGoalService
+  note right of fitnessGoalService
+    目標管理サービス
+    【APIエンドポイント】
+    - 目標CRUD
+    - 目標履歴取得
+  end note
+  
+  [expenseService] as expenseService
+  note right of expenseService
+    支出管理サービス
+    【APIエンドポイント】
+    - 支出CRUD
+    - CSV一括登録
+    - 支出統計取得
+  end note
+  
+  [categoryService] as categoryService
+  note right of categoryService
+    カテゴリ管理サービス
+    【APIエンドポイント】
+    - カテゴリCRUD
+    - 項目とカテゴリの紐付け
+  end note
+  
+  [api] as api
+  note right of api
+    Axios インスタンス
+    【設定】
+    - ベースURL設定
+    - JWTトークン自動付与
+    - エラーハンドリング
+  end note
+}
+
+' App層の関係
+App --> MainLayout
+App --> LoginPage
+App --> RegisterPage
+App --> PasswordResetPage
+App --> AuthContext
+
+' Layout層の関係
+MainLayout --> Header
+MainLayout --> Drawer
+Drawer --> DrawerMenuGroup
+Drawer --> DrawerMenuItem
+
+' ページとコンポーネントの関係
+LoginPage --> LoginForm
+LoginForm --> useAuth
+
+RegisterPage --> RegisterForm
+RegisterForm --> useAuth
+
+PasswordResetPage --> PasswordResetForm
+PasswordResetForm --> useAuth
+
+DashboardPage --> NutritionSummaryWidget
+DashboardPage --> ExpenseSummaryWidget
+DashboardPage --> BodyDataWidget
+DashboardPage --> GoalWidget
+DashboardPage --> QuickActions
+
+MealRecordPage --> MealRecordForm
+MealRecordPage --> MealList
+MealRecordForm --> FoodSelector
+MealRecordForm --> CustomFoodInput
+MealRecordForm --> useNutrition
+MealList --> MealItem
+
+FoodManagementPage --> FoodSearchBar
+FoodManagementPage --> FoodList
+FoodList --> FoodListItem
+FoodManagementPage --> useNutrition
+
+FoodFormPage --> FoodForm
+FoodForm --> BasicNutritionInput
+FoodForm --> DetailedNutritionInput
+FoodForm --> useNutrition
+
+NutritionStatisticsPage --> NutritionSummaryDisplay
+NutritionStatisticsPage --> NutritionBalanceChart
+NutritionStatisticsPage --> MealTypeBreakdownTable
+NutritionStatisticsPage --> useNutrition
+
+BodyDataPage --> BodyMeasurementForm
+BodyDataPage --> LatestBodyDataDisplay
+BodyDataPage --> BodyWeightChart
+BodyDataPage --> MeasurementHistory
+BodyDataPage --> useBodyData
+
+FitnessGoalPage --> GoalSettingForm
+FitnessGoalPage --> CurrentGoalDisplay
+FitnessGoalPage --> GoalProgressChart
+FitnessGoalPage --> GoalHistory
+FitnessGoalPage --> useFitnessGoal
+
+ExpenseRegistrationPage --> ExpenseForm
+ExpenseRegistrationPage --> ExpenseList
+ExpenseList --> ExpenseListItem
+ExpenseRegistrationPage --> useExpense
+
+CsvImportPage --> CsvUploadForm
+CsvImportPage --> ImportResultDisplay
+CsvImportPage --> UncategorizedItemsList
+CsvImportPage --> useExpense
+
+CategoryManagementPage --> CategoryForm
+CategoryManagementPage --> CategoryList
+CategoryList --> CategoryListItem
+CategoryManagementPage --> ItemCategoryAssignment
+CategoryManagementPage --> useExpense
+
+ExpenseStatisticsPage --> MonthlySummaryDisplay
+ExpenseStatisticsPage --> CategoryBreakdownChart
+ExpenseStatisticsPage --> CategoryBreakdownTable
+ExpenseStatisticsPage --> MonthlyTrendChart
+ExpenseStatisticsPage --> useExpense
+
+SettingsPage --> ProfileForm
+SettingsPage --> ActivityLevelForm
+SettingsPage --> PasswordChangeForm
+SettingsPage --> LogoutButton
+SettingsPage --> useAuth
+
+' カスタムフックとサービスの関係
+useAuth --> authService
+useAuth --> userService
+useNutrition --> nutritionService
+useBodyData --> bodyDataService
+useFitnessGoal --> fitnessGoalService
+useExpense --> expenseService
+useExpense --> categoryService
+
+' サービスとAPIの関係
+authService --> api
+userService --> api
+nutritionService --> api
+bodyDataService --> api
+fitnessGoalService --> api
+expenseService --> api
+categoryService --> api
+
+@enduml

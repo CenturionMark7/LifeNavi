@@ -1,0 +1,928 @@
+@startuml Class_Diagram_LifeNavi
+
+' ==========================================
+' ライフナビ クラス図（日本語説明付き）
+' ==========================================
+
+package "controller 【コントローラー層】" {
+  note as ControllerNote
+    REST APIのエンドポイントを提供する層
+    HTTPリクエストを受け取り、サービス層を呼び出し、
+    HTTPレスポンスを返却する
+  end note
+  
+  class AuthController {
+    - authService: AuthService
+    ..
+    + login(request: LoginRequest): ResponseEntity
+    -- ログイン処理 --
+    -- メールアドレスとパスワードで認証を行う --
+    ..
+    + register(request: RegisterRequest): ResponseEntity
+    -- アカウント登録 --
+    -- 新規ユーザーアカウントを作成する --
+    ..
+    + logout(): ResponseEntity
+    -- ログアウト処理 --
+    -- 現在のセッションを破棄する --
+    ..
+    + resetPassword(request: PasswordResetRequest): ResponseEntity
+    -- パスワードリセット --
+    -- パスワードを初期化する --
+  }
+
+  class UserController {
+    - userService: UserService
+    ..
+    + getProfile(): ResponseEntity
+    -- プロフィール取得 --
+    -- ログイン中のユーザーのプロフィール情報を取得 --
+    ..
+    + updateProfile(request: ProfileUpdateRequest): ResponseEntity
+    -- プロフィール更新 --
+    -- ユーザー名、性別、生年月日を更新 --
+    ..
+    + changePassword(request: PasswordChangeRequest): ResponseEntity
+    -- パスワード変更 --
+    -- 現在のパスワードを検証して新しいパスワードに変更 --
+  }
+
+  class NutritionController {
+    - foodService: FoodService
+    - mealService: MealService
+    ..
+    + createFood(request: FoodCreateRequest): ResponseEntity
+    -- 食品登録 --
+    -- 新しい食品をマスタに登録 --
+    ..
+    + getFoods(): ResponseEntity
+    -- 食品一覧取得 --
+    -- ユーザーが登録した食品の一覧を取得 --
+    ..
+    + updateFood(id: Long, request: FoodUpdateRequest): ResponseEntity
+    -- 食品更新 --
+    -- 登録済み食品の情報を更新 --
+    ..
+    + deleteFood(id: Long): ResponseEntity
+    -- 食品削除 --
+    -- 登録済み食品を論理削除 --
+    ..
+    + recordMeal(request: MealRecordRequest): ResponseEntity
+    -- 食事記録 --
+    -- 食べた食事を記録する --
+    ..
+    + getMealsByDate(date: LocalDate): ResponseEntity
+    -- 食事取得 --
+    -- 指定日の食事記録を取得 --
+    ..
+    + getDailyNutritionSummary(date: LocalDate): ResponseEntity
+    -- 日別栄養集計 --
+    -- 指定日の栄養素合計を計算して取得 --
+    ..
+    + getMonthlyNutritionSummary(yearMonth: YearMonth): ResponseEntity
+    -- 月別栄養集計 --
+    -- 指定月の平均栄養摂取量を計算して取得 --
+  }
+
+  class BodyDataController {
+    - bodyDataService: BodyDataService
+    ..
+    + recordBodyMeasurement(request: BodyMeasurementRequest): ResponseEntity
+    -- 身体データ記録 --
+    -- 身長と体重を記録し、BMIを自動計算 --
+    ..
+    + getLatestBodyMeasurement(): ResponseEntity
+    -- 最新の身体データ取得 --
+    -- 最新の身長、体重、BMIを取得 --
+    ..
+    + getBodyMeasurementHistory(): ResponseEntity
+    -- 身体データ履歴取得 --
+    -- 過去の身体データの推移を取得 --
+    ..
+    + setFitnessGoal(request: FitnessGoalRequest): ResponseEntity
+    -- フィットネス目標設定 --
+    -- 筋トレ、減量、維持の目標を設定 --
+    ..
+    + getCurrentFitnessGoal(): ResponseEntity
+    -- 現在の目標取得 --
+    -- 現在実行中のフィットネス目標を取得 --
+    ..
+    + getFitnessGoalHistory(): ResponseEntity
+    -- 目標履歴取得 --
+    -- 過去の目標設定履歴を取得 --
+  }
+
+  class ExpenseController {
+    - expenseService: ExpenseService
+    ..
+    + createExpense(request: ExpenseCreateRequest): ResponseEntity
+    -- 支出登録 --
+    -- 個別の支出を登録 --
+    ..
+    + getExpenses(startDate: LocalDate, endDate: LocalDate): ResponseEntity
+    -- 支出一覧取得 --
+    -- 期間を指定して支出一覧を取得 --
+    ..
+    + updateExpense(id: Long, request: ExpenseUpdateRequest): ResponseEntity
+    -- 支出更新 --
+    -- 登録済み支出の情報を更新 --
+    ..
+    + deleteExpense(id: Long): ResponseEntity
+    -- 支出削除 --
+    -- 登録済み支出を論理削除 --
+    ..
+    + importCsv(file: MultipartFile): ResponseEntity
+    -- CSV一括登録 --
+    -- 楽天カードのCSVファイルから一括登録 --
+    ..
+    + getMonthlySummary(yearMonth: YearMonth): ResponseEntity
+    -- 月別集計 --
+    -- 指定月の合計支出額を集計 --
+    ..
+    + getCategorySummary(yearMonth: YearMonth): ResponseEntity
+    -- カテゴリ別集計 --
+    -- 指定月の仕訳別支出額を集計 --
+  }
+
+  class ExpenseCategoryController {
+    - expenseCategoryService: ExpenseCategoryService
+    ..
+    + createCategory(request: CategoryCreateRequest): ResponseEntity
+    -- 仕訳カテゴリ登録 --
+    -- 新しい仕訳カテゴリを登録 --
+    ..
+    + getCategories(): ResponseEntity
+    -- 仕訳カテゴリ一覧取得 --
+    -- ユーザーが登録した仕訳カテゴリの一覧を取得 --
+    ..
+    + updateCategory(id: Long, request: CategoryUpdateRequest): ResponseEntity
+    -- 仕訳カテゴリ更新 --
+    -- 登録済みカテゴリの情報を更新 --
+    ..
+    + deleteCategory(id: Long): ResponseEntity
+    -- 仕訳カテゴリ削除 --
+    -- 登録済みカテゴリを論理削除 --
+  }
+}
+
+package "service 【サービス層】" {
+  note as ServiceNote
+    ビジネスロジックを実装する層
+    データの加工、計算、バリデーション、
+    トランザクション管理を担当
+  end note
+
+  class AuthService {
+    - userRepository: UserRepository
+    - passwordEncoder: PasswordEncoder
+    - jwtTokenProvider: JwtTokenProvider
+    ..
+    + login(email: String, password: String): AuthResponse
+    -- ログイン処理 --
+    -- メールアドレスとパスワードを検証し、JWTトークンを発行 --
+    ..
+    + register(registerRequest: RegisterRequest): User
+    -- ユーザー登録 --
+    -- 新規ユーザーを作成し、パスワードをハッシュ化して保存 --
+    ..
+    + logout(token: String): void
+    -- ログアウト処理 --
+    -- トークンを無効化する --
+    ..
+    + resetPassword(email: String): String
+    -- パスワードリセット --
+    -- リセットトークンを生成して返却 --
+  }
+
+  class UserService {
+    - userRepository: UserRepository
+    - userProfileRepository: UserProfileRepository
+    - passwordEncoder: PasswordEncoder
+    ..
+    + getProfile(userId: Long): UserProfileResponse
+    -- プロフィール取得 --
+    -- ユーザーの基本情報と設定を取得 --
+    ..
+    + updateProfile(userId: Long, request: ProfileUpdateRequest): User
+    -- プロフィール更新 --
+    -- ユーザー名、性別、生年月日、活動強度を更新 --
+    ..
+    + changePassword(userId: Long, request: PasswordChangeRequest): void
+    -- パスワード変更 --
+    -- 現在のパスワードを確認して新しいパスワードに変更 --
+    ..
+    + calculateBMR(user: User, latestMeasurement: BodyMeasurement): double
+    -- 基礎代謝量計算 --
+    -- 性別、年齢、身長、体重から基礎代謝量を計算 --
+  }
+
+  class FoodService {
+    - foodRepository: FoodRepository
+    - foodDetailRepository: FoodDetailRepository
+    ..
+    + createFood(userId: Long, request: FoodCreateRequest): Food
+    -- 食品登録 --
+    -- 食品名と栄養情報を登録 --
+    ..
+    + getFoodsByUser(userId: Long): List
+    -- 食品一覧取得 --
+    -- ユーザーが登録した全食品を取得 --
+    ..
+    + updateFood(userId: Long, foodId: Long, request: FoodUpdateRequest): Food
+    -- 食品更新 --
+    -- 食品名と栄養情報を更新 --
+    ..
+    + deleteFood(userId: Long, foodId: Long): void
+    -- 食品削除 --
+    -- 食品を論理削除する --
+    ..
+    + getFoodById(userId: Long, foodId: Long): Food
+    -- 食品取得 --
+    -- 指定したIDの食品を取得 --
+  }
+
+  class MealService {
+    - mealRecordRepository: MealRecordRepository
+    - mealItemRepository: MealItemRepository
+    - foodService: FoodService
+    ..
+    + recordMeal(userId: Long, request: MealRecordRequest): MealRecord
+    -- 食事記録 --
+    -- 朝昼晩の食事と食べた食品を記録 --
+    ..
+    + getMealsByDate(userId: Long, date: LocalDate): List
+    -- 食事一覧取得 --
+    -- 指定日の全食事を取得 --
+    ..
+    + updateMeal(userId: Long, mealId: Long, request: MealUpdateRequest): MealRecord
+    -- 食事更新 --
+    -- 記録済み食事の内容を更新 --
+    ..
+    + deleteMeal(userId: Long, mealId: Long): void
+    -- 食事削除 --
+    -- 記録済み食事を削除 --
+    ..
+    + calculateDailyNutrition(userId: Long, date: LocalDate): NutritionSummary
+    -- 日別栄養計算 --
+    -- 指定日の全食事から栄養素合計を計算 --
+    ..
+    + calculateMonthlyNutrition(userId: Long, yearMonth: YearMonth): NutritionSummary
+    -- 月別栄養計算 --
+    -- 指定月の平均栄養摂取量を計算 --
+  }
+
+  class BodyDataService {
+    - bodyMeasurementRepository: BodyMeasurementRepository
+    - fitnessGoalRepository: FitnessGoalRepository
+    - userService: UserService
+    ..
+    + recordMeasurement(userId: Long, request: BodyMeasurementRequest): BodyMeasurement
+    -- 身体データ記録 --
+    -- 身長と体重を記録し、BMIを自動計算 --
+    ..
+    + getLatestMeasurement(userId: Long): BodyMeasurement
+    -- 最新データ取得 --
+    -- 最新の身体データを取得 --
+    ..
+    + getMeasurementHistory(userId: Long, startDate: LocalDate, endDate: LocalDate): List
+    -- データ履歴取得 --
+    -- 期間を指定して身体データの推移を取得 --
+    ..
+    + calculateBMI(height: double, weight: double): double
+    -- BMI計算 --
+    -- 身長と体重からBMIを計算 --
+    ..
+    + setFitnessGoal(userId: Long, request: FitnessGoalRequest): FitnessGoal
+    -- 目標設定 --
+    -- 筋トレ、減量、維持の目標を設定 --
+    ..
+    + getCurrentGoal(userId: Long): FitnessGoal
+    -- 現在の目標取得 --
+    -- 現在有効な目標を取得 --
+    ..
+    + getGoalHistory(userId: Long): List
+    -- 目標履歴取得 --
+    -- 過去の目標設定履歴を取得 --
+    ..
+    + calculateTargetCalories(userId: Long): double
+    -- 目標カロリー計算 --
+    -- 基礎代謝と活動強度から目標摂取カロリーを計算 --
+  }
+
+  class ExpenseService {
+    - expenseRepository: ExpenseRepository
+    - expenseItemRepository: ExpenseItemRepository
+    - expenseCategoryRepository: ExpenseCategoryRepository
+    ..
+    + createExpense(userId: Long, request: ExpenseCreateRequest): Expense
+    -- 支出登録 --
+    -- 個別の支出を登録 --
+    ..
+    + getExpenses(userId: Long, startDate: LocalDate, endDate: LocalDate): List
+    -- 支出一覧取得 --
+    -- 期間を指定して支出一覧を取得 --
+    ..
+    + updateExpense(userId: Long, expenseId: Long, request: ExpenseUpdateRequest): Expense
+    -- 支出更新 --
+    -- 金額やカテゴリを変更 --
+    ..
+    + deleteExpense(userId: Long, expenseId: Long): void
+    -- 支出削除 --
+    -- 支出を論理削除 --
+    ..
+    + importFromCsv(userId: Long, file: MultipartFile): List
+    -- CSV一括登録 --
+    -- 楽天カードのCSVファイルから支出を一括登録 --
+    ..
+    + getMonthlySummary(userId: Long, yearMonth: YearMonth): ExpenseSummary
+    -- 月別集計 --
+    -- 指定月の合計支出額を計算 --
+    ..
+    + getCategorySummary(userId: Long, yearMonth: YearMonth): Map
+    -- カテゴリ別集計 --
+    -- 指定月の仕訳別支出額を集計 --
+  }
+
+  class ExpenseCategoryService {
+    - expenseCategoryRepository: ExpenseCategoryRepository
+    ..
+    + createCategory(userId: Long, request: CategoryCreateRequest): ExpenseCategory
+    -- カテゴリ登録 --
+    -- 新しい仕訳カテゴリを登録 --
+    ..
+    + getCategories(userId: Long): List
+    -- カテゴリ一覧取得 --
+    -- ユーザーが登録した全カテゴリを取得 --
+    ..
+    + updateCategory(userId: Long, categoryId: Long, request: CategoryUpdateRequest): ExpenseCategory
+    -- カテゴリ更新 --
+    -- カテゴリ名を変更 --
+    ..
+    + deleteCategory(userId: Long, categoryId: Long): void
+    -- カテゴリ削除 --
+    -- カテゴリを論理削除 --
+    ..
+    + findOrCreateDefaultCategory(userId: Long, itemName: String): ExpenseCategory
+    -- デフォルトカテゴリ取得 --
+    -- 項目名に対応するカテゴリを検索または作成 --
+  }
+}
+
+package "repository 【リポジトリ層】" {
+  note as RepositoryNote
+    データアクセス層
+    JPAを使用してデータベースとの
+    CRUD操作を担当
+  end note
+
+  interface UserRepository {
+    + findByEmail(email: String): Optional
+    + existsByEmail(email: String): boolean
+    + findByIdAndIsDeletedFalse(id: Long): Optional
+  }
+
+  interface UserProfileRepository {
+    + findByUserId(userId: Long): Optional
+    + save(profile: UserProfile): UserProfile
+  }
+
+  interface BodyMeasurementRepository {
+    + findByUserIdOrderByMeasuredAtDesc(userId: Long): List
+    + findTopByUserIdOrderByMeasuredAtDesc(userId: Long): Optional
+    + findByUserIdAndMeasuredAtBetween(userId: Long, start: LocalDateTime, end: LocalDateTime): List
+  }
+
+  interface FitnessGoalRepository {
+    + findByUserIdOrderByStartedAtDesc(userId: Long): List
+    + findTopByUserIdAndEndedAtIsNullOrderByStartedAtDesc(userId: Long): Optional
+  }
+
+  interface FoodRepository {
+    + findByUserIdAndIsDeletedFalse(userId: Long): List
+    + findByIdAndUserIdAndIsDeletedFalse(id: Long, userId: Long): Optional
+  }
+
+  interface FoodDetailRepository {
+    + findByFoodId(foodId: Long): Optional
+    + save(foodDetail: FoodDetail): FoodDetail
+  }
+
+  interface MealRecordRepository {
+    + findByUserIdAndRecordedDateOrderByMealTypeAsc(userId: Long, date: LocalDate): List
+    + findByUserIdAndRecordedDateBetween(userId: Long, startDate: LocalDate, endDate: LocalDate): List
+  }
+
+  interface MealItemRepository {
+    + findByMealRecordId(mealRecordId: Long): List
+    + deleteByMealRecordId(mealRecordId: Long): void
+  }
+
+  interface ExpenseCategoryRepository {
+    + findByUserIdAndIsDeletedFalse(userId: Long): List
+    + findByIdAndUserIdAndIsDeletedFalse(id: Long, userId: Long): Optional
+    + findByUserIdAndCategoryName(userId: Long, name: String): Optional
+  }
+
+  interface ExpenseItemRepository {
+    + findByUserIdAndIsDeletedFalse(userId: Long): List
+    + findByIdAndUserIdAndIsDeletedFalse(id: Long, userId: Long): Optional
+    + findByItemNameAndUserId(itemName: String, userId: Long): Optional
+  }
+
+  interface ExpenseRepository {
+    + findByUserIdAndExpenseDateBetweenOrderByExpenseDateDesc(userId: Long, start: LocalDate, end: LocalDate): List
+    + findByIdAndUserIdAndIsDeletedFalse(id: Long, userId: Long): Optional
+  }
+
+  interface PasswordResetRepository {
+    + findByUserIdAndUsedFalse(userId: Long): Optional
+    + save(reset: PasswordReset): PasswordReset
+  }
+}
+
+package "model 【エンティティ層】" {
+  note as ModelNote
+    データベーステーブルと対応する
+    エンティティクラス
+  end note
+
+  class User {
+    - id: Long
+    -- ユーザーID（主キー） --
+    - email: String
+    -- メールアドレス（ログイン用、ユニーク制約） --
+    - passwordHash: String
+    -- パスワードハッシュ（BCrypt） --
+    - username: String
+    -- ユーザー名（表示用） --
+    - gender: Gender
+    -- 性別（基礎代謝計算に使用） --
+    - birthDate: LocalDate
+    -- 生年月日（基礎代謝計算に使用） --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+    - updatedAt: LocalDateTime
+    -- 更新日時 --
+    - isDeleted: Boolean
+    -- 論理削除フラグ --
+  }
+
+  class UserProfile {
+    - id: Long
+    -- プロフィールID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - activityLevel: Double
+    -- 生活活動強度指数（1.5〜2.25） --
+    - activityLevelUpdatedAt: LocalDateTime
+    -- 活動強度の最終更新日時 --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+    - updatedAt: LocalDateTime
+    -- 更新日時 --
+  }
+
+  class BodyMeasurement {
+    - id: Long
+    -- 測定ID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - height: Double
+    -- 身長（cm） --
+    - weight: Double
+    -- 体重（kg） --
+    - bmi: Double
+    -- BMI（自動計算値） --
+    - measuredAt: LocalDateTime
+    -- 測定日時 --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+  }
+
+  class FitnessGoal {
+    - id: Long
+    -- 目標ID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - goalType: GoalType
+    -- 目標タイプ（筋トレ、減量、維持） --
+    - targetWeight: Double
+    -- 目標体重（kg） --
+    - startedAt: LocalDateTime
+    -- 開始日時 --
+    - endedAt: LocalDateTime
+    -- 終了日時（nullの場合は現在実行中） --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+  }
+
+  class Food {
+    - id: Long
+    -- 食品ID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - foodName: String
+    -- 食品名 --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+    - updatedAt: LocalDateTime
+    -- 更新日時 --
+    - isDeleted: Boolean
+    -- 論理削除フラグ --
+  }
+
+  class FoodDetail {
+    - id: Long
+    -- 栄養詳細ID（主キー） --
+    - foodId: Long
+    -- 食品ID（外部キー） --
+    - protein: Double
+    -- タンパク質（g） --
+    - fat: Double
+    -- 脂質（g） --
+    - carbohydrate: Double
+    -- 炭水化物（g） --
+    - calories: Double
+    -- カロリー（kcal） --
+    - sodium: Double
+    -- 塩分（mg） --
+    - fiber: Double
+    -- 食物繊維（g） --
+    - servingSize: Double
+    -- 1食あたりの量 --
+    - servingUnit: String
+    -- 単位（g、ml、個など） --
+  }
+
+  class MealRecord {
+    - id: Long
+    -- 食事記録ID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - mealType: MealType
+    -- 食事タイプ（朝、昼、晩、間食） --
+    - recordedDate: LocalDate
+    -- 記録日 --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+    - updatedAt: LocalDateTime
+    -- 更新日時 --
+  }
+
+  class MealItem {
+    - id: Long
+    -- 食事項目ID（主キー） --
+    - mealRecordId: Long
+    -- 食事記録ID（外部キー） --
+    - foodId: Long
+    -- 食品ID（外部キー） --
+    - quantity: Double
+    -- 食べた量（食品の単位による） --
+    - protein: Double
+    -- タンパク質（g）※保存時に計算 --
+    - fat: Double
+    -- 脂質（g）※保存時に計算 --
+    - carbohydrate: Double
+    -- 炭水化物（g）※保存時に計算 --
+    - calories: Double
+    -- カロリー（kcal）※保存時に計算 --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+  }
+
+  class ExpenseCategory {
+    - id: Long
+    -- カテゴリID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - categoryName: String
+    -- カテゴリ名（食費、光熱費、遊興費など） --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+    - updatedAt: LocalDateTime
+    -- 更新日時 --
+    - isDeleted: Boolean
+    -- 論理削除フラグ --
+  }
+
+  class ExpenseItem {
+    - id: Long
+    -- 支出項目ID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - itemName: String
+    -- 項目名（楽天市場、セブンイレブンなど） --
+    - categoryId: Long
+    -- カテゴリID（外部キー） --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+    - updatedAt: LocalDateTime
+    -- 更新日時 --
+    - isDeleted: Boolean
+    -- 論理削除フラグ --
+  }
+
+  class Expense {
+    - id: Long
+    -- 支出ID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - itemId: Long
+    -- 支出項目ID（外部キー） --
+    - amount: BigDecimal
+    -- 金額（円） --
+    - expenseDate: LocalDate
+    -- 支出日 --
+    - note: String
+    -- 備考・メモ --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+    - updatedAt: LocalDateTime
+    -- 更新日時 --
+    - isDeleted: Boolean
+    -- 論理削除フラグ --
+  }
+
+  class PasswordReset {
+    - id: Long
+    -- リセットID（主キー） --
+    - userId: Long
+    -- ユーザーID（外部キー） --
+    - resetToken: String
+    -- リセットトークン（一時パスワード） --
+    - expiresAt: LocalDateTime
+    -- 有効期限 --
+    - used: Boolean
+    -- 使用済みフラグ --
+    - createdAt: LocalDateTime
+    -- 作成日時 --
+  }
+
+  enum Gender {
+    MALE
+    -- 男性 --
+    FEMALE
+    -- 女性 --
+  }
+
+  enum GoalType {
+    BULKING
+    -- 筋トレ（増量） --
+    CUTTING
+    -- 減量 --
+    MAINTENANCE
+    -- 維持 --
+  }
+
+  enum MealType {
+    BREAKFAST
+    -- 朝食 --
+    LUNCH
+    -- 昼食 --
+    DINNER
+    -- 夕食 --
+    SNACK
+    -- 間食 --
+  }
+}
+
+package "dto 【データ転送オブジェクト】" {
+  note as DtoNote
+    リクエスト・レスポンスの
+    データ転送オブジェクト
+  end note
+
+  class LoginRequest {
+    + email: String
+    -- メールアドレス --
+    + password: String
+    -- パスワード --
+  }
+
+  class RegisterRequest {
+    + email: String
+    -- メールアドレス --
+    + password: String
+    -- パスワード --
+    + username: String
+    -- ユーザー名 --
+    + gender: String
+    -- 性別 --
+    + birthDate: LocalDate
+    -- 生年月日 --
+  }
+
+  class AuthResponse {
+    + token: String
+    -- JWTトークン --
+    + userId: Long
+    -- ユーザーID --
+    + email: String
+    -- メールアドレス --
+    + username: String
+    -- ユーザー名 --
+  }
+
+  class ProfileUpdateRequest {
+    + username: String
+    -- ユーザー名 --
+    + gender: String
+    -- 性別 --
+    + birthDate: LocalDate
+    -- 生年月日 --
+    + activityLevel: Double
+    -- 生活活動強度指数 --
+  }
+
+  class PasswordChangeRequest {
+    + currentPassword: String
+    -- 現在のパスワード --
+    + newPassword: String
+    -- 新しいパスワード --
+  }
+
+  class FoodCreateRequest {
+    + foodName: String
+    -- 食品名 --
+    + protein: Double
+    -- タンパク質（g） --
+    + fat: Double
+    -- 脂質（g） --
+    + carbohydrate: Double
+    -- 炭水化物（g） --
+    + calories: Double
+    -- カロリー（kcal） --
+    + sodium: Double
+    -- 塩分（mg） --
+    + fiber: Double
+    -- 食物繊維（g） --
+    + servingSize: Double
+    -- 1食あたりの量 --
+    + servingUnit: String
+    -- 単位 --
+  }
+
+  class MealRecordRequest {
+    + mealType: String
+    -- 食事タイプ --
+    + recordedDate: LocalDate
+    -- 記録日 --
+    + items: List
+    -- 食事項目リスト --
+  }
+
+  class MealItemRequest {
+    + foodId: Long
+    -- 食品ID --
+    + quantity: Double
+    -- 食べた量 --
+  }
+
+  class BodyMeasurementRequest {
+    + height: Double
+    -- 身長（cm） --
+    + weight: Double
+    -- 体重（kg） --
+    + measuredAt: LocalDateTime
+    -- 測定日時 --
+  }
+
+  class FitnessGoalRequest {
+    + goalType: String
+    -- 目標タイプ --
+    + targetWeight: Double
+    -- 目標体重（kg） --
+    + startedAt: LocalDateTime
+    -- 開始日時 --
+  }
+
+  class ExpenseCreateRequest {
+    + itemName: String
+    -- 項目名 --
+    + categoryId: Long
+    -- カテゴリID --
+    + amount: BigDecimal
+    -- 金額 --
+    + expenseDate: LocalDate
+    -- 支出日 --
+    + note: String
+    -- 備考 --
+  }
+
+  class NutritionSummary {
+    + totalProtein: Double
+    -- 総タンパク質（g） --
+    + totalFat: Double
+    -- 総脂質（g） --
+    + totalCarbohydrate: Double
+    -- 総炭水化物（g） --
+    + totalCalories: Double
+    -- 総カロリー（kcal） --
+    + totalSodium: Double
+    -- 総塩分（mg） --
+    + totalFiber: Double
+    -- 総食物繊維（g） --
+  }
+
+  class ExpenseSummary {
+    + totalAmount: BigDecimal
+    -- 合計金額 --
+    + categoryBreakdown: Map
+    -- カテゴリ別内訳 --
+    + dailyAverage: BigDecimal
+    -- 1日あたりの平均 --
+  }
+}
+
+package "exception 【例外クラス】" {
+  class ResourceNotFoundException {
+    + ResourceNotFoundException(message: String)
+    -- リソースが見つからない場合の例外 --
+  }
+
+  class UnauthorizedException {
+    + UnauthorizedException(message: String)
+    -- 認証が必要な場合の例外 --
+  }
+
+  class ValidationException {
+    + ValidationException(message: String)
+    -- 入力検証エラーの場合の例外 --
+  }
+
+  class DuplicateResourceException {
+    + DuplicateResourceException(message: String)
+    -- 重複するリソースが存在する場合の例外 --
+  }
+}
+
+package "security 【セキュリティ】" {
+  class JwtTokenProvider {
+    + generateToken(userId: Long, email: String): String
+    -- JWTトークン生成 --
+    + validateToken(token: String): boolean
+    -- トークンの検証 --
+    + getUserIdFromToken(token: String): Long
+    -- トークンからユーザーIDを取得 --
+  }
+
+  class SecurityConfig {
+    + configure(http: HttpSecurity): void
+    -- Spring Securityの設定 --
+    + passwordEncoder(): PasswordEncoder
+    -- パスワードエンコーダーの設定 --
+  }
+
+  class JwtAuthenticationFilter {
+    + doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, filterChain: FilterChain): void
+    -- JWT認証フィルター --
+    -- リクエストヘッダーからトークンを取得して認証 --
+  }
+}
+
+' Controller -> Service
+AuthController --> AuthService
+UserController --> UserService
+NutritionController --> FoodService
+NutritionController --> MealService
+BodyDataController --> BodyDataService
+ExpenseController --> ExpenseService
+ExpenseCategoryController --> ExpenseCategoryService
+
+' Service -> Repository
+AuthService --> UserRepository
+AuthService --> PasswordResetRepository
+UserService --> UserRepository
+UserService --> UserProfileRepository
+FoodService --> FoodRepository
+FoodService --> FoodDetailRepository
+MealService --> MealRecordRepository
+MealService --> MealItemRepository
+MealService --> FoodService
+BodyDataService --> BodyMeasurementRepository
+BodyDataService --> FitnessGoalRepository
+BodyDataService --> UserService
+ExpenseService --> ExpenseRepository
+ExpenseService --> ExpenseItemRepository
+ExpenseService --> ExpenseCategoryRepository
+ExpenseCategoryService --> ExpenseCategoryRepository
+
+' Service -> Security
+AuthService --> JwtTokenProvider
+AuthService ..> SecurityConfig
+
+' Repository -> Model
+UserRepository ..> User
+UserProfileRepository ..> UserProfile
+BodyMeasurementRepository ..> BodyMeasurement
+FitnessGoalRepository ..> FitnessGoal
+FoodRepository ..> Food
+FoodDetailRepository ..> FoodDetail
+MealRecordRepository ..> MealRecord
+MealItemRepository ..> MealItem
+ExpenseCategoryRepository ..> ExpenseCategory
+ExpenseItemRepository ..> ExpenseItem
+ExpenseRepository ..> Expense
+PasswordResetRepository ..> PasswordReset
+
+@enduml
