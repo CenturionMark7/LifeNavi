@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Row, Col, Tabs, message, Modal } from 'antd';
 import { TrophyOutlined, HistoryOutlined } from '@ant-design/icons';
+import MainLayout from '../../components/layout/MainLayout';
+import useAuth from '../../hooks/useAuth';
 import GoalSettingForm from '../../components/goal/GoalSettingForm';
 import CurrentGoalDisplay from '../../components/goal/CurrentGoalDisplay';
 import GoalProgressChart from '../../components/goal/GoalProgressChart';
@@ -13,6 +15,7 @@ import './FitnessGoalPage.css';
  * フィットネス目標設定ページ
  */
 const FitnessGoalPage = () => {
+  const { user } = useAuth();
   const [currentGoal, setCurrentGoal] = useState(null);
   const [goalHistory, setGoalHistory] = useState([]);
   const [measurements, setMeasurements] = useState([]);
@@ -42,7 +45,7 @@ const FitnessGoalPage = () => {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - 30);
 
-      const measurementsData = await bodyDataService.getMeasurements(
+      const measurementsData = await bodyDataService.getMeasurementHistory(
         startDate.toISOString().split('T')[0],
         endDate.toISOString().split('T')[0]
       );
@@ -156,10 +159,12 @@ const FitnessGoalPage = () => {
   ];
 
   return (
-    <div className="fitness-goal-page">
-      <h1>フィットネス目標管理</h1>
-      <Tabs items={items} defaultActiveKey="current" />
-    </div>
+    <MainLayout username={user?.username || 'ゲスト'}>
+      <div className="fitness-goal-page">
+        <h1>フィットネス目標管理</h1>
+        <Tabs items={items} defaultActiveKey="current" />
+      </div>
+    </MainLayout>
   );
 };
 

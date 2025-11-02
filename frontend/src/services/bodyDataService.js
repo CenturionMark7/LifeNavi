@@ -15,6 +15,14 @@ const bodyDataService = {
   },
 
   /**
+   * 測定データを作成（recordMeasurementのエイリアス）
+   */
+  createMeasurement: async (measurementData) => {
+    const response = await axios.post('/body-data/measurements', measurementData);
+    return response.data;
+  },
+
+  /**
    * 最新の測定データを取得
    */
   getLatestMeasurement: async () => {
@@ -26,6 +34,16 @@ const bodyDataService = {
    * 測定データ履歴を取得
    */
   getMeasurementHistory: async (startDate, endDate) => {
+    const response = await axios.get('/body-data/measurements/history', {
+      params: { startDate, endDate }
+    });
+    return response.data;
+  },
+
+  /**
+   * 測定データを取得（getMeasurementHistoryのエイリアス）
+   */
+  getMeasurements: async (startDate, endDate) => {
     const response = await axios.get('/body-data/measurements/history', {
       params: { startDate, endDate }
     });
