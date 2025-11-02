@@ -11,6 +11,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
 
 /**
  * Spring Securityの設定クラス（JWT認証対応）
@@ -39,6 +44,9 @@ public class SecurityConfig {
             // CSRF保護を無効化（JWT認証ではトークンベースなので不要）
             .csrf(csrf -> csrf.disable())
 
+            // CORS設定を有効化
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
             // セッションをステートレスに設定（JWT認証）
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -58,6 +66,37 @@ public class SecurityConfig {
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    /**
+     * CORS設定
+     * フロントエンド（localhost:3000）からのアクセスを許可
+     *
+     * @return CorsConfigurationSource
+     */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        // 許可するオリジン（開発環境）
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000"));
+
+        // 許可するHTTPメソッド
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+
+        // 許可するヘッダー
+        configuration.setAllowedHeaders(Arrays.asList("*"));
+
+        // 認証情報（Cookie等）の送信を許可
+        configuration.setAllowCredentials(true);
+
+        // プリフライトリクエストのキャッシュ時間（秒）
+        configuration.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
     }
 
     /**
