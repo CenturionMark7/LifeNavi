@@ -15,6 +15,14 @@ const nutritionService = {
   },
 
   /**
+   * 全食品を取得（エイリアス）
+   */
+  getAllFoods: async () => {
+    const response = await axios.get('/foods');
+    return response.data;
+  },
+
+  /**
    * 食品を作成
    */
   createFood: async (foodData) => {

@@ -3,6 +3,7 @@ import { Card, Form, Select, Button, Tabs, InputNumber, Input, message } from 'a
 import { PlusOutlined } from '@ant-design/icons';
 import FoodSelector from './FoodSelector';
 import nutritionService from '../../services/nutritionService';
+import dayjs from 'dayjs';
 import './MealRecordForm.css';
 
 const { Option } = Select;
@@ -46,9 +47,12 @@ const MealRecordForm = ({ selectedDate, onMealAdded }) => {
   const onFinish = async (values) => {
     setLoading(true);
     try {
+      // 現在の日時を使用（selectedDateの日付 + 現在の時刻）
+      const recordedAt = dayjs(selectedDate).set('hour', dayjs().hour()).set('minute', dayjs().minute()).set('second', dayjs().second());
+
       const mealData = {
-        mealDate: selectedDate.format('YYYY-MM-DD'),
         mealType,
+        recordedAt: recordedAt.format('YYYY-MM-DDTHH:mm:ss'),
         ...values
       };
 

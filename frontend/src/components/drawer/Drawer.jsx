@@ -6,7 +6,8 @@ import {
   TrophyOutlined,
   DollarOutlined,
   BarChartOutlined,
-  SettingOutlined
+  SettingOutlined,
+  DatabaseOutlined
 } from '@ant-design/icons';
 import DrawerMenuGroup from './DrawerMenuGroup';
 import DrawerMenuItem from './DrawerMenuItem';
@@ -40,6 +41,12 @@ const Drawer = () => {
           icon={<AppleOutlined />}
           label="食事記録"
           path="/nutrition/meals"
+          expanded={expanded}
+        />
+        <DrawerMenuItem
+          icon={<DatabaseOutlined />}
+          label="食品管理"
+          path="/nutrition/foods"
           expanded={expanded}
         />
         <DrawerMenuItem
