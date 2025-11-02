@@ -57,6 +57,13 @@ public class FitnessGoal {
     @Column(name = "target_date", nullable = false)
     private LocalDate targetDate;
 
+    @NotNull(message = "開始日時は必須です")
+    @Column(name = "started_at", nullable = false)
+    private LocalDateTime startedAt;
+
+    @Column(name = "ended_at")
+    private LocalDateTime endedAt;
+
     @NotNull(message = "1日の目標カロリーは必須です")
     @DecimalMin(value = "0", message = "1日の目標カロリーは0以上で入力してください")
     @Column(name = "daily_calorie_target", nullable = false, precision = 6, scale = 0)

@@ -190,6 +190,7 @@ public class BodyDataService {
                 .targetBodyFatPercentage(request.getTargetBodyFatPercentage())
                 .startDate(request.getStartDate())
                 .targetDate(request.getTargetDate())
+                .startedAt(request.getStartDate().atStartOfDay())
                 .dailyCalorieTarget(request.getDailyCalorieTarget())
                 .isActive(true)
                 .notes(request.getNotes())
@@ -224,6 +225,7 @@ public class BodyDataService {
         fitnessGoal.setTargetBodyFatPercentage(request.getTargetBodyFatPercentage());
         fitnessGoal.setStartDate(request.getStartDate());
         fitnessGoal.setTargetDate(request.getTargetDate());
+        fitnessGoal.setStartedAt(request.getStartDate().atStartOfDay());
         fitnessGoal.setDailyCalorieTarget(request.getDailyCalorieTarget());
         fitnessGoal.setNotes(request.getNotes());
 
