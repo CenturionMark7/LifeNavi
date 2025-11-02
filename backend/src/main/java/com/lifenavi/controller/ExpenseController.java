@@ -2,6 +2,7 @@ package com.lifenavi.controller;
 
 import com.lifenavi.dto.*;
 import com.lifenavi.service.CategoryService;
+import com.lifenavi.service.CsvImportService;
 import com.lifenavi.service.ExpenseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class ExpenseController {
 
     private final ExpenseService expenseService;
     private final CategoryService categoryService;
+    private final CsvImportService csvImportService;
 
     // ========== 支出管理 ==========
 
@@ -284,5 +286,19 @@ public class ExpenseController {
         String username = authentication.getName();
         List<ExpenseItemResponse> responses = categoryService.searchItems(username, keyword);
         return ResponseEntity.ok(responses);
+    }
+
+    // ========== CSVインポート ==========
+
+    /**
+     * CSVをインポート
+     */
+    @PostMapping("/import/csv")
+    public ResponseEntity<CsvImportResponse> importCsv(
+            @Valid @RequestBody CsvImportRequest request,
+            Authentication authentication) {
+        String username = authentication.getName();
+        CsvImportResponse response = csvImportService.importCsv(username, request);
+        return ResponseEntity.ok(response);
     }
 }
