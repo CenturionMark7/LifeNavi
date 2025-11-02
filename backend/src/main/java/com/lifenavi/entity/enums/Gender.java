@@ -5,7 +5,8 @@ package com.lifenavi.entity.enums;
  */
 public enum Gender {
     MALE("男性"),
-    FEMALE("女性");
+    FEMALE("女性"),
+    OTHER("その他");
 
     private final String displayName;
 

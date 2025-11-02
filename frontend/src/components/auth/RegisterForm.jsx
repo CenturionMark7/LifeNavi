@@ -87,12 +87,12 @@ const RegisterForm = ({ onSuccess }) => {
           label="パスワード"
           rules={[
             { required: true, message: 'パスワードを入力してください' },
-            { min: 6, message: 'パスワードは6文字以上で入力してください' }
+            { min: 8, message: 'パスワードは8文字以上で入力してください' }
           ]}
         >
           <Input.Password
             prefix={<LockOutlined />}
-            placeholder="パスワード（6文字以上）"
+            placeholder="パスワード（8文字以上）"
           />
         </Form.Item>
 
