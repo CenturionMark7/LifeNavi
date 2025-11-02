@@ -1,0 +1,126 @@
+.meal-item-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  transition: box-shadow 0.3s;
+}
+
+.meal-item-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.meal-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.recorded-time {
+  font-size: 12px;
+  color: #666;
+}
+
+.meal-item-nutrition {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.nutrition-main {
+  flex: 1;
+}
+
+.calories-badge {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1890ff;
+}
+
+.nutrition-macros {
+  display: flex;
+  gap: 16px;
+}
+
+.macro-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50px;
+}
+
+.macro-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.macro-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.meal-item-foods {
+  padding: 8px 0;
+  border-top: 1px solid #e0e0e0;
+  margin-top: 8px;
+}
+
+.foods-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.food-detail {
+  font-size: 13px;
+  color: #333;
+  padding: 4px 0;
+  padding-left: 8px;
+}
+
+.meal-item-notes {
+  padding: 8px 0;
+  border-top: 1px solid #e0e0e0;
+  margin-top: 8px;
+}
+
+.notes-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.notes-content {
+  font-size: 13px;
+  color: #333;
+  padding: 8px;
+  background-color: #fafafa;
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .meal-item-nutrition {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .nutrition-macros {
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .calories-badge {
+    font-size: 18px;
+  }
+}

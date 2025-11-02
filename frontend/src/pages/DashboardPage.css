@@ -1,0 +1,38 @@
+.dashboard-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  margin-bottom: 24px;
+}
+
+.dashboard-widget {
+  height: 100%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.3s;
+}
+
+.dashboard-widget:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.widget-placeholder {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 150px;
+  padding: 24px;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .dashboard-header {
+    margin-bottom: 16px;
+  }
+
+  .widget-placeholder {
+    min-height: 100px;
+    padding: 16px;
+  }
+}

@@ -1,0 +1,39 @@
+.quick-actions-card {
+  margin-top: 16px;
+}
+
+.quick-actions-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+}
+
+.quick-action-button {
+  min-width: 150px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.quick-action-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .quick-action-button {
+    min-width: 120px;
+    height: 45px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 576px) {
+  .quick-action-button {
+    width: 100%;
+    min-width: auto;
+  }
+}

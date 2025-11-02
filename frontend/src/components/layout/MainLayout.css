@@ -1,0 +1,29 @@
+.main-layout {
+  min-height: 100vh;
+  background: #f0f2f5;
+}
+
+.main-content {
+  margin-top: 64px; /* ヘッダーの高さ分 */
+  margin-left: 60px; /* ドロワーの幅分（閉じた状態） */
+  padding: 24px;
+  min-height: calc(100vh - 64px);
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ドロワーがホバー展開されたときのコンテンツ調整は不要 */
+/* （ドロワーがfixedなので） */
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .main-content {
+    padding: 12px;
+  }
+}

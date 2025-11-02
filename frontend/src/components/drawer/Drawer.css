@@ -1,0 +1,51 @@
+.app-drawer {
+  position: fixed;
+  left: 0;
+  top: 64px; /* ヘッダーの高さ分 */
+  bottom: 0;
+  background: #fff;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 999;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.app-drawer.collapsed {
+  width: 60px;
+}
+
+.app-drawer.expanded {
+  width: 240px;
+}
+
+/* スクロールバーのスタイル */
+.app-drawer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.app-drawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-drawer::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.app-drawer::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .app-drawer.collapsed {
+    width: 0;
+  }
+
+  .app-drawer.expanded {
+    width: 200px;
+  }
+}

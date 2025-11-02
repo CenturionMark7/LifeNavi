@@ -1,0 +1,18 @@
+.body-data-page {
+  padding: 24px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .body-data-page {
+    padding: 16px;
+  }
+}

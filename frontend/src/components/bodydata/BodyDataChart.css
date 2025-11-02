@@ -1,0 +1,15 @@
+.body-data-chart-card {
+  height: 100%;
+}
+
+.chart-loading {
+  text-align: center;
+  padding: 100px;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .chart-loading {
+    padding: 60px;
+  }
+}

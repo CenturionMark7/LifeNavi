@@ -1,0 +1,70 @@
+.meal-list-card {
+  height: 100%;
+}
+
+.meal-list-loading {
+  text-align: center;
+  padding: 40px;
+}
+
+.total-calories {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1890ff;
+}
+
+.meal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.nutrition-summary {
+  margin-top: 24px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  color: #fff;
+}
+
+.nutrition-summary h4 {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.nutrition-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.nutrition-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+}
+
+.nutrition-item .label {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.nutrition-item .value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .nutrition-details {
+    grid-template-columns: 1fr;
+  }
+
+  .total-calories {
+    font-size: 14px;
+  }
+}

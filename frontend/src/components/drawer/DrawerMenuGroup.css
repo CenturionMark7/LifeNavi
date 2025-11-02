@@ -1,0 +1,17 @@
+.drawer-menu-group {
+  margin: 16px 0;
+}
+
+.menu-group-title {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.menu-group-items {
+  display: flex;
+  flex-direction: column;
+}
