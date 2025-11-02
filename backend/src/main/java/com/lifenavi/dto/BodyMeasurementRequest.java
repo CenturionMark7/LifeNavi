@@ -23,6 +23,10 @@ public class BodyMeasurementRequest {
     @NotNull(message = "測定日は必須です")
     private LocalDate measuredDate;
 
+    @NotNull(message = "身長は必須です")
+    @DecimalMin(value = "50.0", message = "身長は50.0以上で入力してください")
+    private BigDecimal height;
+
     @NotNull(message = "体重は必須です")
     @DecimalMin(value = "0.1", message = "体重は0.1以上で入力してください")
     private BigDecimal weight;

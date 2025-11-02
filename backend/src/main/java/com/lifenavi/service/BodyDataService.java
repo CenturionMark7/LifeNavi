@@ -46,15 +46,13 @@ public class BodyDataService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("ユーザーが見つかりません"));
 
-        UserProfile userProfile = userProfileRepository.findByUser(user)
-                .orElseThrow(() -> new ResourceNotFoundException("ユーザープロフィールが見つかりません"));
-
         // BMIを計算
-        BigDecimal bmi = calculateBMI(userProfile.getHeight(), request.getWeight());
+        BigDecimal bmi = calculateBMI(request.getHeight(), request.getWeight());
 
         BodyMeasurement bodyMeasurement = BodyMeasurement.builder()
                 .user(user)
                 .measuredDate(request.getMeasuredDate())
+                .height(request.getHeight())
                 .weight(request.getWeight())
                 .bodyFatPercentage(request.getBodyFatPercentage())
                 .muscleMassPercentage(request.getMuscleMassPercentage())
@@ -78,16 +76,14 @@ public class BodyDataService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("ユーザーが見つかりません"));
 
-        UserProfile userProfile = userProfileRepository.findByUser(user)
-                .orElseThrow(() -> new ResourceNotFoundException("ユーザープロフィールが見つかりません"));
-
         BodyMeasurement bodyMeasurement = bodyMeasurementRepository.findByIdAndUser(measurementId, user)
                 .orElseThrow(() -> new ResourceNotFoundException("身体測定データが見つかりません"));
 
         // BMIを再計算
-        BigDecimal bmi = calculateBMI(userProfile.getHeight(), request.getWeight());
+        BigDecimal bmi = calculateBMI(request.getHeight(), request.getWeight());
 
         bodyMeasurement.setMeasuredDate(request.getMeasuredDate());
+        bodyMeasurement.setHeight(request.getHeight());
         bodyMeasurement.setWeight(request.getWeight());
         bodyMeasurement.setBodyFatPercentage(request.getBodyFatPercentage());
         bodyMeasurement.setMuscleMassPercentage(request.getMuscleMassPercentage());
@@ -314,6 +310,7 @@ public class BodyDataService {
         return BodyMeasurementResponse.builder()
                 .id(bodyMeasurement.getId())
                 .measuredDate(bodyMeasurement.getMeasuredDate())
+                .height(bodyMeasurement.getHeight())
                 .weight(bodyMeasurement.getWeight())
                 .bodyFatPercentage(bodyMeasurement.getBodyFatPercentage())
                 .muscleMassPercentage(bodyMeasurement.getMuscleMassPercentage())

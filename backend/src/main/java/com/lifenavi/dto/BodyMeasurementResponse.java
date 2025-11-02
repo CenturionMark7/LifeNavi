@@ -20,6 +20,7 @@ public class BodyMeasurementResponse {
 
     private Long id;
     private LocalDate measuredDate;
+    private BigDecimal height;
     private BigDecimal weight;
     private BigDecimal bodyFatPercentage;
     private BigDecimal muscleMassPercentage;

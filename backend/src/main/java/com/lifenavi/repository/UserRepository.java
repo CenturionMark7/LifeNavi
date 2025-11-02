@@ -32,4 +32,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return ユーザー（Optional）
      */
     Optional<User> findByEmailAndIsDeletedFalse(String email);
+
+    /**
+     * ユーザー名でユーザーを検索
+     * @param username ユーザー名
+     * @return ユーザー（Optional）
+     */
+    Optional<User> findByUsername(String username);
 }
