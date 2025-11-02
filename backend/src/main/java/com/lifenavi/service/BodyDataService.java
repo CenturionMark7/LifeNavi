@@ -52,6 +52,7 @@ public class BodyDataService {
         BodyMeasurement bodyMeasurement = BodyMeasurement.builder()
                 .user(user)
                 .measuredDate(request.getMeasuredDate())
+                .measuredAt(request.getMeasuredDate().atStartOfDay())
                 .height(request.getHeight())
                 .weight(request.getWeight())
                 .bodyFatPercentage(request.getBodyFatPercentage())
@@ -83,6 +84,7 @@ public class BodyDataService {
         BigDecimal bmi = calculateBMI(request.getHeight(), request.getWeight());
 
         bodyMeasurement.setMeasuredDate(request.getMeasuredDate());
+        bodyMeasurement.setMeasuredAt(request.getMeasuredDate().atStartOfDay());
         bodyMeasurement.setHeight(request.getHeight());
         bodyMeasurement.setWeight(request.getWeight());
         bodyMeasurement.setBodyFatPercentage(request.getBodyFatPercentage());
