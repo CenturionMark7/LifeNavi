@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, Form, DatePicker, InputNumber, Button, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import bodyDataService from '../../services/bodyDataService';
@@ -11,6 +11,24 @@ const BodyDataForm = ({ selectedDate, onDateChange, onDataAdded }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
+  // 最後の身長・体重をデフォルト値として取得
+  useEffect(() => {
+    const fetchLatestMeasurement = async () => {
+      try {
+        const latest = await bodyDataService.getLatestMeasurement();
+        form.setFieldsValue({
+          measurementDate: selectedDate,
+          height: latest.height,
+          weight: latest.weight
+        });
+      } catch (error) {
+        // データがない場合は無視
+        form.setFieldsValue({ measurementDate: selectedDate });
+      }
+    };
+    fetchLatestMeasurement();
+  }, [selectedDate, form]);
+
   const onFinish = async (values) => {
     setLoading(true);
     try {
@@ -19,13 +37,12 @@ const BodyDataForm = ({ selectedDate, onDateChange, onDataAdded }) => {
         height: values.height,
         weight: values.weight,
         bodyFatPercentage: values.bodyFatPercentage || null,
-        muscleMassPercentage: values.muscleMassPercentage || null
+        memo: values.memo || null
       };
 
       await bodyDataService.createMeasurement(measurementData);
       message.success('身体データを記録しました');
-      form.resetFields();
-      form.setFieldsValue({ measurementDate: selectedDate });
+      // フォームをリセットせず、最新データを維持
       if (onDataAdded) onDataAdded();
     } catch (error) {
       console.error('身体データ記録エラー:', error);
@@ -91,7 +108,7 @@ const BodyDataForm = ({ selectedDate, onDateChange, onDataAdded }) => {
         </Form.Item>
 
         <Form.Item
-          label="体脂肪率 (%)"
+          label="体脂肪率 (%) ※任意"
           name="bodyFatPercentage"
           rules={[
             { type: 'number', min: 0, max: 100, message: '0〜100の範囲で入力してください' }
@@ -103,22 +120,6 @@ const BodyDataForm = ({ selectedDate, onDateChange, onDataAdded }) => {
             step={0.1}
             style={{ width: '100%' }}
             placeholder="例: 18.5"
-          />
-        </Form.Item>
-
-        <Form.Item
-          label="骨格筋率 (%)"
-          name="muscleMassPercentage"
-          rules={[
-            { type: 'number', min: 0, max: 100, message: '0〜100の範囲で入力してください' }
-          ]}
-        >
-          <InputNumber
-            min={0}
-            max={100}
-            step={0.1}
-            style={{ width: '100%' }}
-            placeholder="例: 35.2"
           />
         </Form.Item>
 

@@ -34,7 +34,7 @@ const BodyDataChart = ({ measurements, loading }) => {
       height: m.height,
       weight: m.weight,
       bodyFat: m.bodyFatPercentage,
-      muscleMassPercentage: m.muscleMassPercentage,
+      leanBodyMass: m.leanBodyMass,
       bmi: m.bmi
     }));
 
@@ -73,9 +73,9 @@ const BodyDataChart = ({ measurements, loading }) => {
           />
           <Line
             type="monotone"
-            dataKey="muscleMassPercentage"
+            dataKey="leanBodyMass"
             stroke="#52c41a"
-            name="骨格筋率 (%)"
+            name="除脂肪体重 (kg)"
             strokeWidth={2}
             dot={{ r: 4 }}
           />

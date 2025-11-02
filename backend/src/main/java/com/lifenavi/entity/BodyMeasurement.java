@@ -56,9 +56,9 @@ public class BodyMeasurement {
     @Column(name = "body_fat_percentage", precision = 5, scale = 2)
     private BigDecimal bodyFatPercentage;
 
-    @DecimalMin(value = "0.0", message = "骨格筋率は0以上で入力してください")
-    @Column(name = "muscle_mass_percentage", precision = 5, scale = 2)
-    private BigDecimal muscleMassPercentage;
+    @DecimalMin(value = "0.0", message = "除脂肪体重は0以上で入力してください")
+    @Column(name = "lean_body_mass", precision = 5, scale = 2)
+    private BigDecimal leanBodyMass;
 
     @DecimalMin(value = "0.0", message = "BMIは0以上で入力してください")
     @Column(precision = 5, scale = 2)

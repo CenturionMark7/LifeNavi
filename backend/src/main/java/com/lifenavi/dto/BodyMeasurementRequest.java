@@ -34,9 +34,6 @@ public class BodyMeasurementRequest {
     @DecimalMin(value = "0.0", message = "体脂肪率は0以上で入力してください")
     private BigDecimal bodyFatPercentage;
 
-    @DecimalMin(value = "0.0", message = "骨格筋率は0以上で入力してください")
-    private BigDecimal muscleMassPercentage;
-
     @Size(max = 500, message = "メモは500文字以内で入力してください")
     private String memo;
 }

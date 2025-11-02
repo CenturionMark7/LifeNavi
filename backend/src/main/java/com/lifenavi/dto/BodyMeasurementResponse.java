@@ -23,7 +23,7 @@ public class BodyMeasurementResponse {
     private BigDecimal height;
     private BigDecimal weight;
     private BigDecimal bodyFatPercentage;
-    private BigDecimal muscleMassPercentage;
+    private BigDecimal leanBodyMass;
     private BigDecimal bmi;
     private String memo;
     private LocalDateTime createdAt;

@@ -1,0 +1,31 @@
+.expense-form-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.expense-form-card .ant-card-head {
+  background-color: #f0f2f5;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.expense-form-card .ant-card-body {
+  padding: 24px;
+}
+
+.expense-form-card .ant-form-item-label > label {
+  font-weight: 500;
+}
+
+.expense-form-card .ant-input,
+.expense-form-card .ant-input-number,
+.expense-form-card .ant-picker,
+.expense-form-card .ant-select-selector {
+  border-radius: 6px;
+}
+
+.expense-form-card .ant-btn-primary {
+  height: 40px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 6px;
+}

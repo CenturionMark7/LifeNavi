@@ -71,9 +71,9 @@ const BodyDataHistory = ({ measurements, loading, onDelete }) => {
       width: '14%'
     },
     {
-      title: '骨格筋率 (%)',
-      dataIndex: 'muscleMassPercentage',
-      key: 'muscleMassPercentage',
+      title: '除脂肪体重 (kg)',
+      dataIndex: 'leanBodyMass',
+      key: 'leanBodyMass',
       align: 'right',
       render: (value) => value ? value.toFixed(1) : '-',
       width: '14%'

@@ -49,6 +49,9 @@ public class BodyDataService {
         // BMIを計算
         BigDecimal bmi = calculateBMI(request.getHeight(), request.getWeight());
 
+        // 除脂肪体重を計算（体脂肪率が入力されている場合）
+        BigDecimal leanBodyMass = calculateLeanBodyMass(request.getWeight(), request.getBodyFatPercentage());
+
         BodyMeasurement bodyMeasurement = BodyMeasurement.builder()
                 .user(user)
                 .measuredDate(request.getMeasuredDate())
@@ -56,7 +59,7 @@ public class BodyDataService {
                 .height(request.getHeight())
                 .weight(request.getWeight())
                 .bodyFatPercentage(request.getBodyFatPercentage())
-                .muscleMassPercentage(request.getMuscleMassPercentage())
+                .leanBodyMass(leanBodyMass)
                 .bmi(bmi)
                 .memo(request.getMemo())
                 .build();
@@ -83,12 +86,15 @@ public class BodyDataService {
         // BMIを再計算
         BigDecimal bmi = calculateBMI(request.getHeight(), request.getWeight());
 
+        // 除脂肪体重を再計算
+        BigDecimal leanBodyMass = calculateLeanBodyMass(request.getWeight(), request.getBodyFatPercentage());
+
         bodyMeasurement.setMeasuredDate(request.getMeasuredDate());
         bodyMeasurement.setMeasuredAt(request.getMeasuredDate().atStartOfDay());
         bodyMeasurement.setHeight(request.getHeight());
         bodyMeasurement.setWeight(request.getWeight());
         bodyMeasurement.setBodyFatPercentage(request.getBodyFatPercentage());
-        bodyMeasurement.setMuscleMassPercentage(request.getMuscleMassPercentage());
+        bodyMeasurement.setLeanBodyMass(leanBodyMass);
         bodyMeasurement.setBmi(bmi);
         bodyMeasurement.setMemo(request.getMemo());
 
@@ -308,6 +314,23 @@ public class BodyDataService {
     }
 
     /**
+     * 除脂肪体重を計算
+     * LBM = 体重(kg) × (1 - 体脂肪率/100)
+     */
+    private BigDecimal calculateLeanBodyMass(BigDecimal weight, BigDecimal bodyFatPercentage) {
+        if (weight == null || bodyFatPercentage == null) {
+            return null;
+        }
+
+        // 除脂肪体重 = 体重 × (1 - 体脂肪率/100)
+        BigDecimal fatRatio = bodyFatPercentage.divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
+        BigDecimal leanRatio = BigDecimal.ONE.subtract(fatRatio);
+        BigDecimal leanBodyMass = weight.multiply(leanRatio).setScale(2, RoundingMode.HALF_UP);
+
+        return leanBodyMass;
+    }
+
+    /**
      * BodyMeasurement エンティティを BodyMeasurementResponse に変換
      */
     private BodyMeasurementResponse mapToBodyMeasurementResponse(BodyMeasurement bodyMeasurement) {
@@ -317,7 +340,7 @@ public class BodyDataService {
                 .height(bodyMeasurement.getHeight())
                 .weight(bodyMeasurement.getWeight())
                 .bodyFatPercentage(bodyMeasurement.getBodyFatPercentage())
-                .muscleMassPercentage(bodyMeasurement.getMuscleMassPercentage())
+                .leanBodyMass(bodyMeasurement.getLeanBodyMass())
                 .bmi(bodyMeasurement.getBmi())
                 .memo(bodyMeasurement.getMemo())
                 .createdAt(bodyMeasurement.getCreatedAt())

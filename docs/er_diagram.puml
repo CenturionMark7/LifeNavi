@@ -31,23 +31,32 @@ entity "body_measurements" as body_measurements {
   * id : BIGINT <<PK>>
   --
   * user_id : BIGINT <<FK>>
+  * measured_date : DATE
+  * measured_at : DATETIME
   * height : DECIMAL(5,2)
   * weight : DECIMAL(5,2)
-  bmi : DECIMAL(4,2)
-  * measured_at : DATETIME
+  body_fat_percentage : DECIMAL(5,2)
+  lean_body_mass : DECIMAL(5,2)
+  bmi : DECIMAL(5,2)
+  memo : VARCHAR(500)
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "fitness_goals" as fitness_goals {
   * id : BIGINT <<PK>>
   --
   * user_id : BIGINT <<FK>>
-  * goal_type : ENUM('BULKING','CUTTING','MAINTENANCE')
-  target_weight : DECIMAL(5,2)
-  target_calories : INT
+  * goal_type : ENUM('WEIGHT_LOSS','MUSCLE_GAIN','WEIGHT_MAINTENANCE')
+  * target_weight : DECIMAL(5,2)
+  target_body_fat_percentage : DECIMAL(5,2)
+  * start_date : DATE
+  * target_date : DATE
   * started_at : DATETIME
   ended_at : DATETIME
+  * daily_calorie_target : DECIMAL(6,0)
   * is_active : BOOLEAN
+  notes : VARCHAR(1000)
   * created_at : DATETIME
   * updated_at : DATETIME
 }
