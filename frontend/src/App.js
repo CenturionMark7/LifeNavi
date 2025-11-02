@@ -10,6 +10,7 @@ import DashboardPage from './pages/DashboardPage';
 import MealRecordPage from './pages/MealRecordPage';
 import FoodManagementPage from './pages/FoodManagementPage';
 import BodyDataPage from './pages/BodyDataPage';
+import FitnessGoalPage from './pages/goal/FitnessGoalPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './App.css';
 
@@ -59,6 +60,15 @@ function App() {
               element={
                 <PrivateRoute>
                   <BodyDataPage />
+                </PrivateRoute>
+              }
+            />
+
+            <Route
+              path="/fitness-goals"
+              element={
+                <PrivateRoute>
+                  <FitnessGoalPage />
                 </PrivateRoute>
               }
             />

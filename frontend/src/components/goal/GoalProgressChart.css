@@ -1,0 +1,14 @@
+.goal-progress-chart-card {
+  margin-bottom: 24px;
+}
+
+.goal-progress-chart-card .ant-card-body {
+  padding: 24px;
+}
+
+.chart-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}

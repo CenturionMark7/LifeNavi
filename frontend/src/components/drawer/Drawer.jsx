@@ -3,6 +3,7 @@ import {
   HomeOutlined,
   AppleOutlined,
   HeartOutlined,
+  TrophyOutlined,
   DollarOutlined,
   BarChartOutlined,
   SettingOutlined
@@ -45,6 +46,12 @@ const Drawer = () => {
           icon={<HeartOutlined />}
           label="身体データ"
           path="/body-data"
+          expanded={expanded}
+        />
+        <DrawerMenuItem
+          icon={<TrophyOutlined />}
+          label="目標設定"
+          path="/fitness-goals"
           expanded={expanded}
         />
       </DrawerMenuGroup>

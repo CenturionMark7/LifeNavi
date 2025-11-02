@@ -1,0 +1,18 @@
+.current-goal-card {
+  margin-bottom: 24px;
+}
+
+.current-goal-card .ant-card-body {
+  padding: 24px;
+}
+
+.goal-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.goal-actions {
+  display: flex;
+}
