@@ -23,4 +23,6 @@ public class MealRecordRequest {
 
     @NotNull(message = "記録日時は必須です")
     private LocalDateTime recordedAt;
+
+    private String notes;
 }

@@ -30,12 +30,12 @@ const MealRecordForm = ({ selectedDate, onMealAdded }) => {
       ...selectedFoods,
       {
         foodId: food.id,
-        foodName: food.name,
+        foodName: food.foodName,
         quantity,
-        calories: (food.caloriesPer100g * quantity) / 100,
-        protein: (food.proteinPer100g * quantity) / 100,
-        fat: (food.fatPer100g * quantity) / 100,
-        carbohydrates: (food.carbohydratesPer100g * quantity) / 100
+        calories: (food.calories * quantity) / 100,
+        protein: (food.protein * quantity) / 100,
+        fat: (food.fat * quantity) / 100,
+        carbohydrate: (food.carbohydrate * quantity) / 100
       }
     ]);
   };
@@ -50,12 +50,6 @@ const MealRecordForm = ({ selectedDate, onMealAdded }) => {
       // 現在の日時を使用（selectedDateの日付 + 現在の時刻）
       const recordedAt = dayjs(selectedDate).set('hour', dayjs().hour()).set('minute', dayjs().minute()).set('second', dayjs().second());
 
-      const mealData = {
-        mealType,
-        recordedAt: recordedAt.format('YYYY-MM-DDTHH:mm:ss'),
-        ...values
-      };
-
       if (inputMode === 'food') {
         // 食品選択モード
         if (selectedFoods.length === 0) {
@@ -64,28 +58,54 @@ const MealRecordForm = ({ selectedDate, onMealAdded }) => {
           return;
         }
 
-        // 合計栄養素を計算
-        const totals = selectedFoods.reduce(
-          (acc, food) => ({
-            totalCalories: acc.totalCalories + food.calories,
-            totalProtein: acc.totalProtein + food.protein,
-            totalFat: acc.totalFat + food.fat,
-            totalCarbohydrates: acc.totalCarbohydrates + food.carbohydrates
-          }),
-          { totalCalories: 0, totalProtein: 0, totalFat: 0, totalCarbohydrates: 0 }
-        );
+        // 1. 食事記録を作成
+        const mealRecordData = {
+          mealType,
+          recordedAt: recordedAt.format('YYYY-MM-DDTHH:mm:ss'),
+          notes: values.notes || null
+        };
+        const mealRecord = await nutritionService.createMeal(mealRecordData);
 
-        mealData.totalCalories = Math.round(totals.totalCalories);
-        mealData.totalProtein = Math.round(totals.totalProtein * 10) / 10;
-        mealData.totalFat = Math.round(totals.totalFat * 10) / 10;
-        mealData.totalCarbohydrates = Math.round(totals.totalCarbohydrates * 10) / 10;
-        mealData.foods = selectedFoods.map(f => ({
-          foodId: f.foodId,
-          quantity: f.quantity
-        }));
+        // 2. 各食品を食事項目として追加
+        for (const food of selectedFoods) {
+          const itemData = {
+            foodId: food.foodId,
+            itemName: food.foodName,
+            quantity: food.quantity,
+            calories: food.calories,
+            protein: food.protein,
+            fat: food.fat,
+            carbohydrate: food.carbohydrate,
+            dietaryFiber: 0,
+            salt: 0
+          };
+          await nutritionService.addMealItem(mealRecord.id, itemData);
+        }
+      } else {
+        // カスタム入力モード
+        // 1. 食事記録を作成
+        const mealRecordData = {
+          mealType,
+          recordedAt: recordedAt.format('YYYY-MM-DDTHH:mm:ss'),
+          notes: values.notes || null
+        };
+        const mealRecord = await nutritionService.createMeal(mealRecordData);
+
+        // 2. カスタム項目を追加
+        const itemData = {
+          foodId: null,
+          itemName: 'カスタム入力',
+          quantity: 100, // ダミー値
+          calories: values.totalCalories,
+          protein: values.totalProtein,
+          fat: values.totalFat,
+          carbohydrate: values.totalCarbohydrates,
+          dietaryFiber: 0,
+          salt: 0
+        };
+        await nutritionService.addMealItem(mealRecord.id, itemData);
       }
 
-      await nutritionService.createMeal(mealData);
       message.success('食事を記録しました');
       form.resetFields();
       setSelectedFoods([]);
@@ -104,6 +124,13 @@ const MealRecordForm = ({ selectedDate, onMealAdded }) => {
       label: '食品から選択',
       children: (
         <div className="food-selector-container">
+          <Form.Item
+            label="メモ"
+            name="notes"
+          >
+            <Input.TextArea rows={2} placeholder="食事の内容など" />
+          </Form.Item>
+
           <FoodSelector onFoodSelected={handleFoodSelected} />
 
           {selectedFoods.length > 0 && (

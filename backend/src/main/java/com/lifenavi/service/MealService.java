@@ -45,6 +45,7 @@ public class MealService {
                 .user(user)
                 .mealType(request.getMealType())
                 .recordedAt(request.getRecordedAt())
+                .notes(request.getNotes())
                 .isDeleted(false)
                 .build();
 
@@ -303,14 +304,18 @@ public class MealService {
             totalSalt = totalSalt.add(mealItem.getSalt());
         }
 
+        List<MealItemResponse> mealItemResponses = mealItems.stream()
+                .map(this::mapToMealItemResponse)
+                .collect(Collectors.toList());
+
         return MealRecordResponse.builder()
                 .id(mealRecord.getId())
                 .mealType(mealRecord.getMealType())
                 .mealTypeName(mealRecord.getMealType().getDisplayName())
                 .recordedAt(mealRecord.getRecordedAt())
-                .mealItems(mealItems.stream()
-                        .map(this::mapToMealItemResponse)
-                        .collect(Collectors.toList()))
+                .notes(mealRecord.getNotes())
+                .mealItems(mealItemResponses)
+                .foods(mealItemResponses) // フロントエンド互換性のためのエイリアス
                 .totalCalories(totalCalories)
                 .totalProtein(totalProtein)
                 .totalFat(totalFat)

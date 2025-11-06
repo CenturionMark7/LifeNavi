@@ -23,7 +23,9 @@ public class MealRecordResponse {
     private MealType mealType;
     private String mealTypeName;
     private LocalDateTime recordedAt;
+    private String notes;
     private List<MealItemResponse> mealItems;
+    private List<MealItemResponse> foods; // mealItemsのエイリアス（フロントエンド互換性）
     private BigDecimal totalCalories;
     private BigDecimal totalProtein;
     private BigDecimal totalFat;

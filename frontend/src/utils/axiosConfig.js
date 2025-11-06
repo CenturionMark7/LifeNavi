@@ -41,13 +41,16 @@ axiosInstance.interceptors.response.use(
       // サーバーからエラーレスポンスが返ってきた場合
       const { status, data } = error.response;
 
-      if (status === 401) {
-        // 認証エラー - ログイン画面へリダイレクト
+      if (status === 401 || status === 403) {
+        // 認証エラーまたは権限エラー - トークンをクリアしてログイン画面へリダイレクト
+        console.log('認証エラー: トークンが無効または期限切れです。ログイン画面にリダイレクトします。');
         localStorage.removeItem('token');
-        window.location.href = '/login';
-      } else if (status === 403) {
-        // 権限エラー
-        console.error('アクセスが拒否されました');
+        localStorage.removeItem('user');
+
+        // 既にログインページにいない場合のみリダイレクト
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
       } else if (status === 404) {
         // Not Found
         console.error('リソースが見つかりません');

@@ -68,7 +68,7 @@ const MealItem = ({ meal, onDelete }) => {
           </div>
           <div className="macro-item">
             <span className="macro-label">C</span>
-            <span className="macro-value">{Math.round((meal.totalCarbohydrates || 0) * 10) / 10}g</span>
+            <span className="macro-value">{Math.round((meal.totalCarbohydrate || 0) * 10) / 10}g</span>
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@ const MealItem = ({ meal, onDelete }) => {
           <div className="foods-label">含まれる食品:</div>
           {meal.foods.map((food, index) => (
             <div key={index} className="food-detail">
-              • {food.foodName || food.name} ({food.quantity}g)
+              • {food.itemName} ({food.quantity}g)
             </div>
           ))}
         </div>

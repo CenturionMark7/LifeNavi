@@ -24,7 +24,7 @@ const fitnessGoalService = {
    * 目標履歴を取得
    */
   getGoalHistory: async () => {
-    const response = await axios.get('/body-data/goals');
+    const response = await axios.get('/body-data/goals/history');
     return response.data;
   },
 

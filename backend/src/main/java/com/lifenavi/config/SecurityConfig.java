@@ -1,5 +1,6 @@
 package com.lifenavi.config;
 
+import com.lifenavi.security.jwt.JwtAuthenticationEntryPoint;
 import com.lifenavi.security.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -29,6 +30,7 @@ import java.util.Arrays;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     /**
      * セキュリティフィルターチェーンの設定
@@ -60,6 +62,11 @@ public class SecurityConfig {
 
                 // その他のエンドポイントは認証が必要
                 .anyRequest().authenticated()
+            )
+
+            // 認証エラー時の処理
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint(jwtAuthenticationEntryPoint)
             )
 
             // JWTフィルターをUsernamePasswordAuthenticationFilterの前に追加
