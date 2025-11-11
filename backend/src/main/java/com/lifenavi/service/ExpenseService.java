@@ -40,16 +40,20 @@ public class ExpenseService {
      * 支出を作成
      */
     @Transactional
-    public ExpenseResponse createExpense(String username, ExpenseRequest request) {
-        User user = getUserByUsername(username);
+    public ExpenseResponse createExpense(Long userId, ExpenseRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseItem item = null;
+        ExpenseCategory category = null;
+
+        // 明示的に項目IDが指定されている場合
         if (request.getItemId() != null) {
             item = expenseItemRepository.findByIdAndUserAndIsDeletedFalse(request.getItemId(), user)
                     .orElseThrow(() -> new IllegalArgumentException("指定された支出項目が見つかりません"));
         }
 
-        ExpenseCategory category = null;
+        // 明示的にカテゴリIDが指定されている場合
         if (request.getCategoryId() != null) {
             category = expenseCategoryRepository.findByIdAndUserAndIsDeletedFalse(request.getCategoryId(), user)
                     .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
@@ -73,19 +77,23 @@ public class ExpenseService {
      * 支出を更新
      */
     @Transactional
-    public ExpenseResponse updateExpense(String username, Long expenseId, ExpenseRequest request) {
-        User user = getUserByUsername(username);
+    public ExpenseResponse updateExpense(Long userId, Long expenseId, ExpenseRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         Expense expense = expenseRepository.findByIdAndUserAndIsDeletedFalse(expenseId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定された支出が見つかりません"));
 
         ExpenseItem item = null;
+        ExpenseCategory category = null;
+
+        // 明示的に項目IDが指定されている場合
         if (request.getItemId() != null) {
             item = expenseItemRepository.findByIdAndUserAndIsDeletedFalse(request.getItemId(), user)
                     .orElseThrow(() -> new IllegalArgumentException("指定された支出項目が見つかりません"));
         }
 
-        ExpenseCategory category = null;
+        // 明示的にカテゴリIDが指定されている場合
         if (request.getCategoryId() != null) {
             category = expenseCategoryRepository.findByIdAndUserAndIsDeletedFalse(request.getCategoryId(), user)
                     .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
@@ -106,8 +114,9 @@ public class ExpenseService {
      * 支出を削除（論理削除）
      */
     @Transactional
-    public void deleteExpense(String username, Long expenseId) {
-        User user = getUserByUsername(username);
+    public void deleteExpense(Long userId, Long expenseId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         Expense expense = expenseRepository.findByIdAndUserAndIsDeletedFalse(expenseId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定された支出が見つかりません"));
@@ -119,8 +128,9 @@ public class ExpenseService {
     /**
      * 支出を取得
      */
-    public ExpenseResponse getExpenseById(String username, Long expenseId) {
-        User user = getUserByUsername(username);
+    public ExpenseResponse getExpenseById(Long userId, Long expenseId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         Expense expense = expenseRepository.findByIdAndUserAndIsDeletedFalse(expenseId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定された支出が見つかりません"));
@@ -131,8 +141,9 @@ public class ExpenseService {
     /**
      * 全支出を取得（日付降順）
      */
-    public List<ExpenseResponse> getAllExpenses(String username) {
-        User user = getUserByUsername(username);
+    public List<ExpenseResponse> getAllExpenses(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
         List<Expense> expenses = expenseRepository.findByUserAndIsDeletedFalseOrderByExpenseDateDesc(user);
         return expenses.stream()
                 .map(this::mapToExpenseResponse)
@@ -142,8 +153,9 @@ public class ExpenseService {
     /**
      * 日付範囲で支出を取得
      */
-    public List<ExpenseResponse> getExpensesByDateRange(String username, LocalDate startDate, LocalDate endDate) {
-        User user = getUserByUsername(username);
+    public List<ExpenseResponse> getExpensesByDateRange(Long userId, LocalDate startDate, LocalDate endDate) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
         List<Expense> expenses = expenseRepository.findByUserAndExpenseDateBetweenAndIsDeletedFalseOrderByExpenseDateAsc(
                 user, startDate, endDate);
         return expenses.stream()
@@ -154,8 +166,9 @@ public class ExpenseService {
     /**
      * カテゴリ別に支出を取得
      */
-    public List<ExpenseResponse> getExpensesByCategory(String username, Long categoryId) {
-        User user = getUserByUsername(username);
+    public List<ExpenseResponse> getExpensesByCategory(Long userId, Long categoryId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseCategory category = expenseCategoryRepository.findByIdAndUserAndIsDeletedFalse(categoryId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
@@ -170,8 +183,9 @@ public class ExpenseService {
     /**
      * 年月で支出を取得
      */
-    public List<ExpenseResponse> getExpensesByYearAndMonth(String username, int year, int month) {
-        User user = getUserByUsername(username);
+    public List<ExpenseResponse> getExpensesByYearAndMonth(Long userId, int year, int month) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
         List<Expense> expenses = expenseRepository.findByUserAndYearAndMonth(user, year, month);
         return expenses.stream()
                 .map(this::mapToExpenseResponse)
@@ -181,8 +195,9 @@ public class ExpenseService {
     /**
      * 月次サマリーを取得
      */
-    public MonthlySummaryResponse getMonthlySummary(String username, int year, int month) {
-        User user = getUserByUsername(username);
+    public MonthlySummaryResponse getMonthlySummary(Long userId, int year, int month) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         YearMonth yearMonth = YearMonth.of(year, month);
         LocalDate startDate = yearMonth.atDay(1);
@@ -220,14 +235,14 @@ public class ExpenseService {
         List<CategorySummaryResponse> summaries = new ArrayList<>();
 
         for (ExpenseCategory category : categories) {
-            BigDecimal categoryAmount = expenseRepository.sumAmountByUserAndCategoryAndDateRange(
+            // 自動紐づけを考慮した集計メソッドを使用
+            BigDecimal categoryAmount = expenseRepository.sumAmountByUserAndCategoryAndDateRangeWithAutoMapping(
                     user, category, startDate, endDate);
 
             if (categoryAmount != null && categoryAmount.compareTo(BigDecimal.ZERO) > 0) {
-                long categoryCount = expenseRepository.findByUserAndCategoryAndIsDeletedFalseOrderByExpenseDateDesc(
-                        user, category).stream()
-                        .filter(e -> !e.getExpenseDate().isBefore(startDate) && !e.getExpenseDate().isAfter(endDate))
-                        .count();
+                // 自動紐づけを考慮したカウントメソッドを使用
+                Long categoryCount = expenseRepository.countByUserAndCategoryAndDateRangeWithAutoMapping(
+                        user, category, startDate, endDate);
 
                 BigDecimal percentage = BigDecimal.ZERO;
                 if (totalAmount.compareTo(BigDecimal.ZERO) > 0) {
@@ -252,32 +267,50 @@ public class ExpenseService {
         return summaries;
     }
 
-    /**
-     * ユーザー名からユーザーを取得
-     */
-    private User getUserByUsername(String username) {
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
-    }
 
     /**
      * ExpenseをExpenseResponseに変換
      */
     private ExpenseResponse mapToExpenseResponse(Expense expense) {
         ExpenseItemResponse itemResponse = null;
+        Long itemId = null;
+        ExpenseCategoryResponse categoryResponse = null;
+        Long categoryId = null;
+
+        // 保存されている項目とカテゴリを取得
         if (expense.getItem() != null) {
             itemResponse = mapToExpenseItemResponse(expense.getItem());
+            itemId = expense.getItem().getId();
         }
 
-        ExpenseCategoryResponse categoryResponse = null;
         if (expense.getCategory() != null) {
             categoryResponse = mapToCategoryResponse(expense.getCategory());
+            categoryId = expense.getCategory().getId();
+        }
+
+        // カテゴリが未設定の場合、説明から項目を自動検索して提案
+        if (categoryId == null && expense.getDescription() != null && !expense.getDescription().isEmpty()) {
+            ExpenseItem suggestedItem = expenseItemRepository
+                    .findByUserAndItemNameAndIsDeletedFalse(expense.getUser(), expense.getDescription())
+                    .orElse(null);
+
+            if (suggestedItem != null) {
+                // 提案された項目情報を設定（ただしitemIdはnullのまま）
+                itemResponse = mapToExpenseItemResponse(suggestedItem);
+
+                // 提案された項目にカテゴリが紐づいている場合、それを設定
+                if (suggestedItem.getCategory() != null) {
+                    categoryResponse = mapToCategoryResponse(suggestedItem.getCategory());
+                }
+            }
         }
 
         return ExpenseResponse.builder()
                 .id(expense.getId())
                 .expenseDate(expense.getExpenseDate())
+                .itemId(itemId)
                 .item(itemResponse)
+                .categoryId(categoryId)
                 .category(categoryResponse)
                 .description(expense.getDescription())
                 .amount(expense.getAmount())

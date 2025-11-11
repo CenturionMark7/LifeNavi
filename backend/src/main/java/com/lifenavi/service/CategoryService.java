@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -35,8 +36,9 @@ public class CategoryService {
      * カテゴリを作成
      */
     @Transactional
-    public ExpenseCategoryResponse createCategory(String username, ExpenseCategoryRequest request) {
-        User user = getUserByUsername(username);
+    public ExpenseCategoryResponse createCategory(Long userId, ExpenseCategoryRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         // カテゴリ名の重複チェック
         expenseCategoryRepository.findByUserAndCategoryNameAndIsDeletedFalse(user, request.getCategoryName())
@@ -66,8 +68,9 @@ public class CategoryService {
      * カテゴリを更新
      */
     @Transactional
-    public ExpenseCategoryResponse updateCategory(String username, Long categoryId, ExpenseCategoryRequest request) {
-        User user = getUserByUsername(username);
+    public ExpenseCategoryResponse updateCategory(Long userId, Long categoryId, ExpenseCategoryRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseCategory category = expenseCategoryRepository.findByIdAndUserAndIsDeletedFalse(categoryId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
@@ -94,8 +97,9 @@ public class CategoryService {
      * カテゴリを削除（論理削除）
      */
     @Transactional
-    public void deleteCategory(String username, Long categoryId) {
-        User user = getUserByUsername(username);
+    public void deleteCategory(Long userId, Long categoryId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseCategory category = expenseCategoryRepository.findByIdAndUserAndIsDeletedFalse(categoryId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
@@ -107,8 +111,9 @@ public class CategoryService {
     /**
      * カテゴリを取得
      */
-    public ExpenseCategoryResponse getCategoryById(String username, Long categoryId) {
-        User user = getUserByUsername(username);
+    public ExpenseCategoryResponse getCategoryById(Long userId, Long categoryId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseCategory category = expenseCategoryRepository.findByIdAndUserAndIsDeletedFalse(categoryId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
@@ -119,8 +124,9 @@ public class CategoryService {
     /**
      * 全カテゴリを取得（表示順）
      */
-    public List<ExpenseCategoryResponse> getAllCategories(String username) {
-        User user = getUserByUsername(username);
+    public List<ExpenseCategoryResponse> getAllCategories(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
         List<ExpenseCategory> categories = expenseCategoryRepository.findByUserAndIsDeletedFalseOrderByDisplayOrderAsc(user);
         return categories.stream()
                 .map(this::mapToCategoryResponse)
@@ -133,11 +139,15 @@ public class CategoryService {
      * 項目を作成
      */
     @Transactional
-    public ExpenseItemResponse createItem(String username, ExpenseItemRequest request) {
-        User user = getUserByUsername(username);
+    public ExpenseItemResponse createItem(Long userId, ExpenseItemRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
+
+        // 項目名を正規化
+        String normalizedItemName = normalizeItemName(request.getItemName());
 
         // 項目名の重複チェック
-        expenseItemRepository.findByUserAndItemNameAndIsDeletedFalse(user, request.getItemName())
+        expenseItemRepository.findByUserAndItemNameAndIsDeletedFalse(user, normalizedItemName)
                 .ifPresent(i -> {
                     throw new IllegalArgumentException("同じ名前の項目が既に存在します");
                 });
@@ -148,9 +158,13 @@ public class CategoryService {
                     .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
         }
 
+        // UUIDを生成
+        String itemUuid = UUID.randomUUID().toString();
+
         ExpenseItem item = ExpenseItem.builder()
                 .user(user)
-                .itemName(request.getItemName())
+                .itemUuid(itemUuid)
+                .itemName(normalizedItemName)
                 .category(category)
                 .build();
 
@@ -162,14 +176,18 @@ public class CategoryService {
      * 項目を更新
      */
     @Transactional
-    public ExpenseItemResponse updateItem(String username, Long itemId, ExpenseItemRequest request) {
-        User user = getUserByUsername(username);
+    public ExpenseItemResponse updateItem(Long userId, Long itemId, ExpenseItemRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseItem item = expenseItemRepository.findByIdAndUserAndIsDeletedFalse(itemId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定された項目が見つかりません"));
 
+        // 項目名を正規化
+        String normalizedItemName = normalizeItemName(request.getItemName());
+
         // 項目名の重複チェック（自分以外）
-        expenseItemRepository.findByUserAndItemNameAndIsDeletedFalse(user, request.getItemName())
+        expenseItemRepository.findByUserAndItemNameAndIsDeletedFalse(user, normalizedItemName)
                 .ifPresent(i -> {
                     if (!i.getId().equals(itemId)) {
                         throw new IllegalArgumentException("同じ名前の項目が既に存在します");
@@ -182,7 +200,7 @@ public class CategoryService {
                     .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
         }
 
-        item.setItemName(request.getItemName());
+        item.setItemName(normalizedItemName);
         item.setCategory(category);
 
         ExpenseItem updatedItem = expenseItemRepository.save(item);
@@ -193,8 +211,9 @@ public class CategoryService {
      * 項目を削除（論理削除）
      */
     @Transactional
-    public void deleteItem(String username, Long itemId) {
-        User user = getUserByUsername(username);
+    public void deleteItem(Long userId, Long itemId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseItem item = expenseItemRepository.findByIdAndUserAndIsDeletedFalse(itemId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定された項目が見つかりません"));
@@ -206,8 +225,9 @@ public class CategoryService {
     /**
      * 項目を取得
      */
-    public ExpenseItemResponse getItemById(String username, Long itemId) {
-        User user = getUserByUsername(username);
+    public ExpenseItemResponse getItemById(Long userId, Long itemId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseItem item = expenseItemRepository.findByIdAndUserAndIsDeletedFalse(itemId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定された項目が見つかりません"));
@@ -218,8 +238,9 @@ public class CategoryService {
     /**
      * 全項目を取得（作成日順）
      */
-    public List<ExpenseItemResponse> getAllItems(String username) {
-        User user = getUserByUsername(username);
+    public List<ExpenseItemResponse> getAllItems(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
         List<ExpenseItem> items = expenseItemRepository.findByUserAndIsDeletedFalseOrderByCreatedAtDesc(user);
         return items.stream()
                 .map(this::mapToItemResponse)
@@ -229,8 +250,9 @@ public class CategoryService {
     /**
      * カテゴリ別に項目を取得
      */
-    public List<ExpenseItemResponse> getItemsByCategory(String username, Long categoryId) {
-        User user = getUserByUsername(username);
+    public List<ExpenseItemResponse> getItemsByCategory(Long userId, Long categoryId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
 
         ExpenseCategory category = expenseCategoryRepository.findByIdAndUserAndIsDeletedFalse(categoryId, user)
                 .orElseThrow(() -> new IllegalArgumentException("指定されたカテゴリが見つかりません"));
@@ -244,8 +266,9 @@ public class CategoryService {
     /**
      * 項目名で検索
      */
-    public List<ExpenseItemResponse> searchItems(String username, String keyword) {
-        User user = getUserByUsername(username);
+    public List<ExpenseItemResponse> searchItems(Long userId, String keyword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
         List<ExpenseItem> items = expenseItemRepository.findByUserAndItemNameContainingAndIsDeletedFalse(user, keyword);
         return items.stream()
                 .map(this::mapToItemResponse)
@@ -255,11 +278,15 @@ public class CategoryService {
     // ========== ヘルパーメソッド ==========
 
     /**
-     * ユーザー名からユーザーを取得
+     * 項目名の空白を正規化
+     * 連続する空白（全角・半角）を半角スペース1つに置換
      */
-    private User getUserByUsername(String username) {
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("ユーザーが見つかりません"));
+    private String normalizeItemName(String itemName) {
+        if (itemName == null) {
+            return null;
+        }
+        // 連続する空白（全角・半角）を半角スペース1つに正規化
+        return itemName.replaceAll("[\\s　]+", " ").trim();
     }
 
     /**

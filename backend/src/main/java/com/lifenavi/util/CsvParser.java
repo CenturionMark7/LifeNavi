@@ -70,7 +70,8 @@ public class CsvParser {
         result.setLineNumber(lineNumber);
 
         try {
-            String[] fields = line.split(",", -1);
+            // 引用符で囲まれたフィールドを考慮してパース
+            String[] fields = parseCsvLine(line);
 
             if (fields.length < 5) {
                 result.setSuccess(false);
@@ -78,27 +79,29 @@ public class CsvParser {
                 return result;
             }
 
-            // 利用日
-            LocalDate expenseDate = parseDate(fields[0].trim());
+            // 利用日（引用符を除去）
+            String dateStr = removeQuotes(fields[0]);
+            LocalDate expenseDate = parseDate(dateStr);
             if (expenseDate == null) {
                 result.setSuccess(false);
-                result.setErrorMessage("行" + lineNumber + ": 日付フォーマットが不正です: " + fields[0]);
+                result.setErrorMessage("行" + lineNumber + ": 日付フォーマットが不正です: " + dateStr);
                 return result;
             }
 
-            // 利用店名・商品名
-            String description = fields[1].trim();
+            // 利用店名・商品名（引用符を除去）
+            String description = removeQuotes(fields[1]);
             if (description.isEmpty()) {
                 result.setSuccess(false);
                 result.setErrorMessage("行" + lineNumber + ": 利用店名・商品名が空です");
                 return result;
             }
 
-            // 利用金額
-            BigDecimal amount = parseAmount(fields[4].trim());
+            // 利用金額（引用符を除去）
+            String amountStr = removeQuotes(fields[4]);
+            BigDecimal amount = parseAmount(amountStr);
             if (amount == null) {
                 result.setSuccess(false);
-                result.setErrorMessage("行" + lineNumber + ": 金額フォーマットが不正です: " + fields[4]);
+                result.setErrorMessage("行" + lineNumber + ": 金額フォーマットが不正です: " + amountStr);
                 return result;
             }
 
@@ -127,6 +130,45 @@ public class CsvParser {
         }
 
         return result;
+    }
+
+    /**
+     * CSV行をパース（引用符を考慮）
+     */
+    private String[] parseCsvLine(String line) {
+        List<String> fields = new ArrayList<>();
+        StringBuilder currentField = new StringBuilder();
+        boolean inQuotes = false;
+
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+
+            if (c == '"') {
+                inQuotes = !inQuotes;
+            } else if (c == ',' && !inQuotes) {
+                fields.add(currentField.toString());
+                currentField = new StringBuilder();
+            } else {
+                currentField.append(c);
+            }
+        }
+        fields.add(currentField.toString());
+
+        return fields.toArray(new String[0]);
+    }
+
+    /**
+     * 引用符を除去し、空白を正規化
+     */
+    private String removeQuotes(String str) {
+        if (str == null) {
+            return "";
+        }
+        // 引用符を除去
+        String result = str.trim().replaceAll("^\"|\"$", "");
+        // 連続する空白（全角・半角）を半角スペース1つに正規化
+        result = result.replaceAll("[\\s　]+", " ");
+        return result.trim();
     }
 
     /**

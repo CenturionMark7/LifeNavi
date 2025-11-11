@@ -85,4 +85,46 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     List<Expense> findByUserAndYearAndMonth(@Param("user") User user,
                                             @Param("year") int year,
                                             @Param("month") int month);
+
+    /**
+     * 特定期間・カテゴリ別の合計金額を計算（自動紐づけ考慮）
+     * - categoryカラムが指定カテゴリのExpense
+     * - categoryがnullだが、descriptionと一致する項目名を持ち、その項目のcategoryが指定カテゴリのExpense
+     */
+    @Query("SELECT SUM(e.amount) FROM Expense e " +
+           "WHERE e.user = :user " +
+           "AND e.expenseDate BETWEEN :startDate AND :endDate " +
+           "AND e.isDeleted = false " +
+           "AND (e.category = :category " +
+           "     OR (e.category IS NULL " +
+           "         AND EXISTS (SELECT 1 FROM ExpenseItem ei " +
+           "                     WHERE ei.user = :user " +
+           "                     AND ei.itemName = e.description " +
+           "                     AND ei.category = :category " +
+           "                     AND ei.isDeleted = false)))")
+    BigDecimal sumAmountByUserAndCategoryAndDateRangeWithAutoMapping(
+        @Param("user") User user,
+        @Param("category") ExpenseCategory category,
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate);
+
+    /**
+     * 特定期間・カテゴリ別の支出数をカウント（自動紐づけ考慮）
+     */
+    @Query("SELECT COUNT(e) FROM Expense e " +
+           "WHERE e.user = :user " +
+           "AND e.expenseDate BETWEEN :startDate AND :endDate " +
+           "AND e.isDeleted = false " +
+           "AND (e.category = :category " +
+           "     OR (e.category IS NULL " +
+           "         AND EXISTS (SELECT 1 FROM ExpenseItem ei " +
+           "                     WHERE ei.user = :user " +
+           "                     AND ei.itemName = e.description " +
+           "                     AND ei.category = :category " +
+           "                     AND ei.isDeleted = false)))")
+    Long countByUserAndCategoryAndDateRangeWithAutoMapping(
+        @Param("user") User user,
+        @Param("category") ExpenseCategory category,
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate);
 }
